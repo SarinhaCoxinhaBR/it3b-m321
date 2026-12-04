@@ -18,3 +18,5 @@ dist/
 
 # Playwright-Prüfartefakte
 .playwright-mcp/
+.grill/
+docs/grill-protokoll-*.md
