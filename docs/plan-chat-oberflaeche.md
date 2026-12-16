@@ -260,7 +260,12 @@ cd web-ui && npx vitest run src/chatApi.test.ts
    Seite von `http://localhost:8080` geladen wurde, und warum braucht es kein CORS?
 2. Wann läuft der `catch`-Zweig, und warum läuft er bei einer Antwort `503` nicht?
 
-**Geprüft und korrigiert:** _(offen)_
+**Geprüft und korrigiert:** `npx vitest run src/chatApi.test.ts` grün. Nachfragen der KI vom 16.12.2026,
+meine Antworten in Stichworten: CORS braucht es, wenn Protokoll, Host oder Port der Anfrage von
+denen der Seite abweichen. Von der KI ergänzt: Der `fetch` geht an `http://localhost:8080/messages`,
+also an denselben Ursprung. Bei `503` gibt `sendMessage` `false` zurück. Von der KI ergänzt: Der
+`catch`-Zweig läuft dabei nicht, denn `503` ist eine Antwort. `fetch` wirft nur, wenn gar keine
+Antwort kommt.
 
 ---
 
