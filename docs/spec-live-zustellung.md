@@ -36,7 +36,9 @@ Client sendet `POST /messages` → Antwort `202` mit der Nachrichten-ID → `Mes
 schickt das JSON an den Fanout `chat.delivery` → RabbitMQ kopiert es in die Zustell-Queue
 jeder Instanz → `DeliveryQueueListener` liest die Queue seiner Instanz → `RoomSubscriptions`
 schaut, welcher Raum und welche Clients → `SseEmitter` schickt `id:` + `data:` an die Clients
-im Raum. Die Verbindung bleibt offen; alle 15 s geht ein Kommentar als Lebenszeichen.
+im Raum. Die Verbindung bleibt offen; alle 15 s geht ein Kommentar als Lebenszeichen. Direkt beim
+Verbinden geht der Kommentar `connected` hinaus, damit die Antwort auch in einem stillen Raum sofort
+beim Client ist.
 
 ### Die Fälle aus Abschnitt 02 des Auftrags
 

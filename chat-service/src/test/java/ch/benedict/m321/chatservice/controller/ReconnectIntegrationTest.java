@@ -10,6 +10,7 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -76,6 +77,29 @@ class ReconnectIntegrationTest {
         try (SseTestClient client = new SseTestClient(baseUrl, roomId, unknownId)) {
             assertEquals(410, client.statusCode());
         }
+    }
+
+    /**
+     * Auch in einem stillen Raum antwortet GET /stream sofort. Sonst wartet ein
+     * Browser bis zu 15 s, bis das erste Lebenszeichen die Antwort auslöst.
+     *
+     * Zwei Verbindungen nacheinander: bei einer einzigen könnte das
+     * Lebenszeichen zufällig genau im richtigen Moment kommen.
+     */
+    @Test
+    void streamOfQuietRoomAnswersImmediately() throws Exception {
+        String baseUrl = "http://localhost:" + port;
+        Instant start = Instant.now();
+
+        for (int i = 0; i < 2; i++) {
+            UUID quietRoomId = UUID.randomUUID();
+            try (SseTestClient client = new SseTestClient(baseUrl, quietRoomId, null)) {
+                assertEquals(200, client.statusCode());
+            }
+        }
+
+        Duration elapsed = Duration.between(start, Instant.now());
+        assertTrue(elapsed.compareTo(Duration.ofSeconds(5)) < 0, "Took " + elapsed);
     }
 
     /**

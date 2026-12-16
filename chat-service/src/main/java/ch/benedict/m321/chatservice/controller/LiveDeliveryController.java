@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
 import java.util.UUID;
 
 /**
@@ -38,12 +39,19 @@ public class LiveDeliveryController {
      * A browser's EventSource sends Last-Event-ID by itself when it reconnects.
      * If that message is no longer known, the answer is 410 Gone: the client
      * has a gap and has to reload, instead of silently missing messages.
+     *
+     * Als Erstes geht ein Kommentar hinaus. Spring schickt die Antwort nämlich
+     * erst mit dem ersten Inhalt ab. Ohne den Kommentar wüsste ein Client in
+     * einem stillen Raum bis zu 15 s lang nicht, ob er verbunden ist.
      */
     @GetMapping("/stream")
     public ResponseEntity<SseEmitter> subscribe(
             @RequestParam UUID roomId,
-            @RequestHeader(name = "Last-Event-ID", required = false) UUID lastEventId) {
+            @RequestHeader(name = "Last-Event-ID", required = false) UUID lastEventId) throws IOException {
         SseEmitter client = new SseEmitter(NO_TIMEOUT);
+        SseEmitter.SseEventBuilder connectedComment = SseEmitter.event().comment("connected");
+        client.send(connectedComment);
+
         boolean subscribed = roomSubscriptions.subscribe(roomId, lastEventId, client);
         if (!subscribed) {
             return ResponseEntity.status(HttpStatus.GONE).build();
