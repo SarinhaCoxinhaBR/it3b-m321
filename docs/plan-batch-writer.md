@@ -173,7 +173,7 @@ weil ab Task 2 jeder Spring-Test dieselben Container braucht.
   Version 23 läuft, das Annotation-Prozessoren nicht mehr von selbst startet.
 - [ ] **Schritt 4: `chat-service/Dockerfile` anpassen.** Maven liest beim Bauen alle Module des
   Eltern-POM. Ohne `COPY batch-writer/pom.xml` bricht der Build des chat-service ab.
-- [ ] **Schritt 5: Modul-POM anlegen.** Eltern-POM `ch.benedict.m321:it3c-m321`. Abhängigkeiten:
+- [ ] **Schritt 5: Modul-POM anlegen.** Eltern-POM `ch.benedict.m321:it3b-m321`. Abhängigkeiten:
   `spring-boot-starter-amqp`, `spring-boot-starter-jdbc`, `spring-boot-starter-json`,
   `postgresql` (runtime), `lombok` (optional). Test: `spring-boot-starter-test`,
   `spring-boot-testcontainers`, Testcontainers `postgresql` und `rabbitmq`.

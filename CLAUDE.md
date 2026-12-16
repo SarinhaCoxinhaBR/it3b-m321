@@ -1,4 +1,4 @@
-# M321 Chat-App — Projektregeln (IT3c)
+# M321 Chat-App — Projektregeln (IT3b)
 
 Unterrichtsprojekt. Der Code wird von Schülerinnen und Schülern gelesen, nicht nur
 ausgeführt. Verständlichkeit schlägt Eleganz — immer.

@@ -6,7 +6,7 @@
 
     <parent>
         <groupId>ch.benedict.m321</groupId>
-        <artifactId>it3c-m321</artifactId>
+        <artifactId>it3b-m321</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 

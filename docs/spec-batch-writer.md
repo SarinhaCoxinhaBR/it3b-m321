@@ -1,6 +1,6 @@
 # Relay: Spezifikation des batch-writer
 
-**Relay, die Chat-App aus Modul M321 · Klasse IT3c · Bewertung 1**
+**Relay, die Chat-App aus Modul M321 · Klasse IT3b · Bewertung 1**
 
 Grundlage: `PLANUNG.md` (Abschnitte 3.4 bis 3.7, 4.1, 6 und 7), der Quelltext des `chat-service`
 und der Auftrag «batch-writer». Massstab: Eine Mitschülerin kann den Dienst allein aus diesem

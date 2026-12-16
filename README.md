@@ -1,4 +1,4 @@
-# Relay: Chat-App aus M321 (Klasse IT3c)
+# Relay: Chat-App aus M321 (Klasse IT3b)
 
 **Relay** ist das Lernprojekt zum Modul **M321 Verteilte Systeme / Microservices**: eine
 Chat-Anwendung aus mehreren Services, die über eine Message Queue miteinander reden und mit
@@ -9,8 +9,8 @@ docker-compose gestartet werden.
 1. Dieses Repository **forken** (Button «Fork» oben rechts).
 2. Deinen Fork klonen:
    ```bash
-   git clone https://github.com/<dein-benutzername>/it3c-m321.git
-   cd it3c-m321
+   git clone https://github.com/<dein-benutzername>/it3b-m321.git
+   cd it3b-m321
    ```
 3. Voraussetzungen installieren: **Java 21**, **Maven**, **Docker Desktop**, **Git**.
 4. Lokale Umgebungsdatei anlegen und die Werte anpassen:

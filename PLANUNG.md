@@ -1,6 +1,6 @@
 # Chat-App — Planung
 
-**Modul M321 · Klasse IT3c · 28.08.2026**
+**Modul M321 · Klasse IT3b · 28.08.2026**
 
 Verteilte Chat-Anwendung als Microservice-Architektur. Vollständig in `docker-compose`
 abgebildet, Kommunikation über ein internes Docker-Netzwerk, nur die Web-App ist über
@@ -325,7 +325,7 @@ geschlossen — die Vorgabe „nur die Web-App" gilt auch für bequeme Werkzeuge
 ## 5. Projektstruktur
 
 ```
-it3c-m321/
+it3b-m321/
 ├── docker-compose.yml          # alle Container, genau EIN ports:-Eintrag
 ├── .env.example                # Beispielwerte, echte Secrets nur lokal
 ├── CLAUDE.md                   # Projektregeln (Sprache, Code-Stil)

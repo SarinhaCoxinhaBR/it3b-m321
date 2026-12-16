@@ -154,7 +154,7 @@ Erwartet: Fehlschlag — es gibt weder ein `pom.xml` noch eine `@SpringBootAppli
     </parent>
 
     <groupId>ch.benedict.m321</groupId>
-    <artifactId>it3c-m321</artifactId>
+    <artifactId>it3b-m321</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>M321 Chat-App</name>
@@ -184,7 +184,7 @@ Erwartet: Fehlschlag — es gibt weder ein `pom.xml` noch eine `@SpringBootAppli
 
     <parent>
         <groupId>ch.benedict.m321</groupId>
-        <artifactId>it3c-m321</artifactId>
+        <artifactId>it3b-m321</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
 
