@@ -428,7 +428,27 @@ Plan sind nachgeführt. Alle referenzierten Dateien liegen unter `docs/` bzw. `s
 Ab dem Push dieses Plans bleibt der Text oben stehen. Jede Änderung kommt hier als eigener
 Eintrag dazu, mit Datum und Änderungsgrund, in einem eigenen Commit.
 
-_(noch keine)_
+### 15.12.2026: Korrekturen nach einem Gesamttest
+
+**Änderungsgrund:** Ein Test des ganzen Systems fand fünf Probleme, die kein Szenario abdeckt.
+
+- `SendMessageRequest`: `senderId` und `senderName` höchstens 255 Zeichen, kein NUL-Zeichen in
+  Textfeldern. Vorher `202`, aber nie gespeichert, jetzt `400`.
+- `LiveDeliveryController`: Kommentar `connected` direkt beim Verbinden. Vorher kam die Antwort in
+  einem stillen Raum erst nach bis zu 15 s.
+- `application.yml` im chat-service: `connection-timeout: 3s`. Vorher kam das `503` bei fehlendem
+  Broker erst nach bis zu 60 s.
+- `chat-service/Dockerfile`: eigener Benutzer `app` statt root.
+- `scripts/scenarios.sh`: `new_uuid` läuft auch in Git Bash. Der `uuidgen`-Shim aus Schritt 10 ist
+  nicht mehr nötig.
+
+**Geprüft und korrigiert:** `mvn clean test` grün (64 Tests), alle Szenarien beider Bewertungen
+`BESTANDEN`, am 16.12.2026 nochmals gemessen. Nachfragen der KI vom 16.12.2026, meine Antworten in
+Stichworten: `connected` ist der erste Inhalt, denn Spring schickt die Antwort erst mit Inhalt ab,
+sonst bis zu 15 s Ungewissheit im stillen Raum. 300 Zeichen im `senderName` ergeben `400`. Ohne die
+Prüfung käme `202`, alle sähen die Nachricht live, aber `VARCHAR(255)` speichert sie nicht (von der
+KI ergänzt: sie landet in `chat.dlq`). Ohne `connection-timeout` hängt der Client rund 60 s statt
+3 s, bis das `503` kommt.
 
 ---
 
