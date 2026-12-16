@@ -404,7 +404,13 @@ ergänzt: Die Regel steht in `CLAUDE.md`, nur die Web-App ist über localhost er
    Computer aus nicht direkt?
 2. Welcher Befehl prüft S4 und S6, und warum kann `curl` diese zwei Fälle nicht prüfen?
 
-**Geprüft und korrigiert:** _(offen)_
+**Geprüft und korrigiert:** Von der KI geprüft: Alle Befehle aus dem README laufen im Klon. Ein frischer
+Klon von GitHub lässt sich erst nach dem Push prüfen. Nachfragen der KI vom 16.12.2026, meine
+Antworten in Stichworten: RabbitMQ hat in `docker-compose.yml` keinen `ports:`-Eintrag und ist
+deshalb von aussen nicht erreichbar. Als Adresse der App nannte ich `http://localhost:15672`, von
+der KI korrigiert: `http://localhost:8080`, der Port des Gateways. `curl` kann S4 und S6 nicht
+prüfen, weil es keine Interaktionen im Browser nachstellen kann. Als Befehl nannte ich `bash`, von
+der KI korrigiert: `npm test` in `web-ui`.
 
 ---
 
