@@ -1,8 +1,10 @@
 package ch.benedict.m321.chatservice.config;
 
 import ch.benedict.m321.chatservice.TestcontainersConfiguration;
+import com.rabbitmq.client.ConnectionFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -33,6 +35,9 @@ class RabbitConfigIntegrationTest {
     @Qualifier("deliveryQueue")
     private Queue deliveryQueue;
 
+    @Autowired
+    private CachingConnectionFactory connectionFactory;
+
     /** Die Queue des Schreibwegs existiert nach dem Start im Broker. */
     @Test
     void declaresPersistQueue() {
@@ -47,6 +52,19 @@ class RabbitConfigIntegrationTest {
         Properties properties = rabbitAdmin.getQueueProperties(QueueNames.DEAD_LETTER_QUEUE);
 
         assertNotNull(properties);
+    }
+
+    /**
+     * Ist der Broker weg, soll der Absender nach rund 3 s ein 503 bekommen.
+     * Ohne eigene Einstellung wartet Spring 60 s auf die Verbindung.
+     */
+    @Test
+    void givesUpConnectingAfterThreeSeconds() {
+        ConnectionFactory rabbitClient = connectionFactory.getRabbitConnectionFactory();
+
+        int connectionTimeoutMillis = rabbitClient.getConnectionTimeout();
+
+        assertEquals(3000, connectionTimeoutMillis);
     }
 
     /**

@@ -8,6 +8,9 @@ spring:
     port: 5672
     username: ${RABBITMQ_USER:guest}
     password: ${RABBITMQ_PASSWORD:guest}
+    # Ist der Broker weg, scheitert ein Verbindungsversuch nach 3 s statt nach
+    # 60 s. So bekommt der Absender schnell sein 503 und hängt nicht.
+    connection-timeout: 3s
 
 server:
   port: 8080
