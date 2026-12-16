@@ -214,7 +214,8 @@ Dead-Letter-Argumente genau für diesen Fall gesetzt, der batch-writer nutzt sie
 
 #### Datenbank lehnt eine einzelne Zeile ab
 
-Zum Beispiel ein `senderName` mit mehr als 255 Zeichen (der chat-service begrenzt die Länge nicht).
+Zum Beispiel ein `senderName` mit mehr als 255 Zeichen. Der chat-service lehnt ihn schon mit `400` ab;
+der Fall tritt nur ein, wenn jemand anderes direkt in `chat.persist` schreibt.
 **Verhalten:** Die Transaktion des Pakets wird zurückgerollt, es steht keine einzige Zeile in der
 Tabelle. Der batch-writer schreibt dasselbe Paket danach **einmalig Zeile für Zeile**. Nur die
 Zeile, die wieder scheitert, wird abgelehnt und landet in `chat.dlq`. Alle anderen werden
@@ -425,6 +426,6 @@ Stack und ohne Aufräumen dazwischen.
 |---|---|---|
 | 1 | 500 Nachrichten und 200 ms sind Startwerte, nicht gemessen | Mit dem load-generator (`PLANUNG.md` Schritt 5) Queue-Tiefe und Schreibdauer gegeneinander messen |
 | 2 | Die Tabelle wächst um etwa 1,2 GB pro Stunde (`PLANUNG.md` 7.2) | Partitionierung nach Tag oder ein Aufräum-Job, beides ausserhalb dieser Aufgabe |
-| 3 | Der chat-service begrenzt die Länge von `senderName` nicht. Zu lange Namen landen erst hier in der DLQ | `@Size(max = 255)` in `SendMessageRequest` des chat-service, dann bekommt der Client sofort 400 |
+| 3 | **Erledigt.** Zu lange Namen und NUL-Zeichen landeten erst hier in der DLQ | `@Size(max = 255)` und `@Pattern` in `SendMessageRequest` des chat-service: der Client bekommt sofort `400` |
 | 4 | Nachrichten in `chat.dlq` werden nur gesammelt | Anschauen per Management-API; ein Werkzeug zum Wiedereinspielen wäre ein eigener Auftrag |
 | 5 | Starten zwei Instanzen **gleichzeitig** auf einer leeren Datenbank, kann `CREATE TABLE IF NOT EXISTS` in einer der beiden scheitern | Diese Instanz wird von `restart: unless-stopped` neu gestartet und findet die Tabelle dann vor. Kommt in keinem Szenario vor |

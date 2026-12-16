@@ -61,4 +61,54 @@ class SendMessageRequestTest {
 
         assertEquals(1, violations.size());
     }
+
+    /** Genau 255 Zeichen passen noch in die Spalten der Tabelle message. */
+    @Test
+    void acceptsSenderWith255Characters() {
+        String longestAllowedText = "x".repeat(255);
+        SendMessageRequest request = new SendMessageRequest(
+                UUID.randomUUID(), longestAllowedText, longestAllowedText, "Hallo");
+
+        Set<ConstraintViolation<SendMessageRequest>> violations = validator.validate(request);
+
+        assertTrue(violations.isEmpty());
+    }
+
+    /**
+     * 256 Zeichen passen nicht mehr in VARCHAR(255). Ohne diese Regel bekäme
+     * der Absender ein 202, und die Nachricht landete trotzdem in chat.dlq.
+     */
+    @Test
+    void rejectsSenderWith256Characters() {
+        String tooLongText = "x".repeat(256);
+        SendMessageRequest request = new SendMessageRequest(
+                UUID.randomUUID(), tooLongText, tooLongText, "Hallo");
+
+        Set<ConstraintViolation<SendMessageRequest>> violations = validator.validate(request);
+
+        assertEquals(2, violations.size());
+    }
+
+    /** PostgreSQL kann das NUL-Zeichen in keinem Textfeld speichern. */
+    @Test
+    void rejectsNulCharacterInEveryTextField() {
+        String textWithNul = "vor\0nach";
+        SendMessageRequest request = new SendMessageRequest(
+                UUID.randomUUID(), textWithNul, textWithNul, textWithNul);
+
+        Set<ConstraintViolation<SendMessageRequest>> violations = validator.validate(request);
+
+        assertEquals(3, violations.size());
+    }
+
+    /** Die NUL-Regel darf normale Texte mit Zeilenumbruch und Emoji nicht treffen. */
+    @Test
+    void acceptsLineBreaksAndEmoji() {
+        SendMessageRequest request = new SendMessageRequest(
+                UUID.randomUUID(), "zoe", "Zoë", "Grüezi 😀\nzweite Zeile\r\ndritte Zeile");
+
+        Set<ConstraintViolation<SendMessageRequest>> violations = validator.validate(request);
+
+        assertTrue(violations.isEmpty());
+    }
 }
