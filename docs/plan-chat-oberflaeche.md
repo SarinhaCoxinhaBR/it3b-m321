@@ -298,7 +298,15 @@ cd web-ui && npx vitest run src/liveConnection.test.ts
 3. `clearTimeout(reconnectTimer);` in `close`: Was würde nach einem Raumwechsel passieren, wenn
    diese Zeile fehlt?
 
-**Geprüft und korrigiert:** _(offen)_
+**Geprüft und korrigiert:** `npx vitest run src/liveConnection.test.ts` grün. Nachfragen der KI vom
+16.12.2026, meine Antworten in Stichworten: Ist `browserGaveUp` `false`, ist der Browser noch in
+`CONNECTING` und verbindet selbst neu. Von der KI ergänzt: Bei `true` hat er aufgegeben, und
+`connect` öffnet nach 2 s selbst einen neuen Stream. Ein neues `EventSource` ist frisch und hat
+keine Vorgeschichte. Von der KI ergänzt: Die ID merkt sich das alte `EventSource` im Browser und
+schickt sie nur bei seinem eigenen Neuverbinden mit. Zu `clearTimeout` in `close` lag ich falsch
+(ich meinte, es gehöre ins `onopen`). Von der KI korrigiert: Ohne die Zeile läuft die geplante
+Neuverbindung nach dem Raumwechsel trotzdem und öffnet einen Stream des alten Raums, den niemand
+mehr schliesst.
 
 ---
 
