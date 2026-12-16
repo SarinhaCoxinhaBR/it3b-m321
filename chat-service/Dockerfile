@@ -15,8 +15,12 @@ RUN mvn -q -pl chat-service -am package -DskipTests
 
 # Stufe 2: laufen
 FROM eclipse-temurin:21-jre
+# Eigener Benutzer ohne Root-Rechte, gleich wie beim batch-writer. Der Dienst
+# braucht keine, und ein Fehler im Code bekommt so auch keine.
+RUN groupadd --system app && useradd --system --gid app app
 WORKDIR /app
 COPY --from=build /build/chat-service/target/chat-service-0.1.0-SNAPSHOT.jar app.jar
+USER app
 # EXPOSE dokumentiert den Port nur. Veröffentlicht wird er NICHT —
 # siehe docker-compose.yml, dort steht bewusst kein ports:-Eintrag.
 EXPOSE 8080
