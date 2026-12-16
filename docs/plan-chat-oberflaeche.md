@@ -228,7 +228,12 @@ cd web-ui && npx vitest run src/messages.test.ts
    bekannten ID die alte Liste zurück und keine Kopie?
 2. `canSend("   ")`: Was kommt zurück, und warum prüft der Server den Text trotzdem auch?
 
-**Geprüft und korrigiert:** _(offen)_
+**Geprüft und korrigiert:** `npx vitest run src/messages.test.ts` grün. Nachfragen der KI vom 16.12.2026,
+meine Antworten in Stichworten: Bei einer bekannten ID sieht man auf dem Bildschirm keinen
+Unterschied. Von der KI ergänzt: `addMessage` gibt dann die alte Liste zurück, und weil es keine
+neue Liste ist, zeichnet React nichts neu. Der Server prüft den Text trotzdem, weil der Prüfung
+im Client nie zu trauen ist. Von der KI ergänzt: `canSend("   ")` ergibt `false`, und jemand kann
+den `POST` auch ohne die Oberfläche schicken, zum Beispiel mit curl.
 
 ---
 
