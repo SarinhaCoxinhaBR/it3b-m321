@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Scenario S6 against a real RabbitMQ: while the instance does not read its
- * delivery queue, the queue keeps at most 950 ready messages. Together with
- * the prefetch of 50 that is never more than 1000.
+ * delivery queue, the queue keeps at most 750 ready messages. Together with
+ * the prefetch of 250 that is never more than 1000.
  *
  * The test also proves the binding: the messages go to the fanout exchange,
  * and only the binding brings them into the queue of this instance.
@@ -45,7 +45,7 @@ class DeliveryQueueLimitIntegrationTest {
 
     /**
      * Stops the listener like a paused instance, sends 1100 messages and checks
-     * that exactly 950 are left. The listener runs again afterwards, because
+     * that exactly 750 are left. The listener runs again afterwards, because
      * the other tests share this context.
      */
     @Test

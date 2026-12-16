@@ -81,7 +81,7 @@ class RabbitConfigIntegrationTest {
         assertTrue(queueName.startsWith(QueueNames.DELIVERY_QUEUE_PREFIX));
         assertTrue(deliveryQueue.isExclusive());
         assertFalse(deliveryQueue.isDurable());
-        assertEquals(950, arguments.get("x-max-length"));
+        assertEquals(750, arguments.get("x-max-length"));
         assertEquals("drop-head", arguments.get("x-overflow"));
     }
 }

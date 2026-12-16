@@ -450,6 +450,25 @@ Prüfung käme `202`, alle sähen die Nachricht live, aber `VARCHAR(255)` speich
 KI ergänzt: sie landet in `chat.dlq`). Ohne `connection-timeout` hängt der Client rund 60 s statt
 3 s, bis das `503` kommt.
 
+### 15.12.2026: Grenzen der Zustell-Queue
+
+**Änderungsgrund:** Spezifikation und Plan nannten noch `x-max-length` 950 und Prefetch 50. Im Code
+stehen 750 und 250, und der Listener bestätigt 50 Nachrichten auf einmal. Die Summe bleibt
+höchstens 1000 (S6).
+
+- Spezifikation korrigiert: S6, Abschnitt 3.
+- Die Zahlen 950 und 50 weiter oben in diesem Plan (Entscheidungen, Dateistruktur, Schritte 5 und 7)
+  sind überholt. Es gelten 750 und 250.
+
+**Geprüft und korrigiert:** Am 16.12.2026 auf dem Stand des Tags `bewertung-2` gemessen (950, 50,
+einzeln bestätigt): S6 nicht bestanden, der Client an der gesunden Instanz bekam 3422 von 5000
+Nachrichten. Mit 750, 250 und Paketen von 50 besteht S6. Nachfragen der KI vom 16.12.2026, meine
+Antworten in Stichworten: 750 bereite plus 250 unbestätigte Nachrichten ergeben höchstens 1000.
+Zu `setBatchSize` hatte ich «langsamer, aber nichts verloren» geantwortet und die Zahlen des
+batch-writer genannt. Von der KI korrigiert: Hier sind es Pakete von 50, und es geht doch etwas
+verloren. Liest die gesunde Instanz zu langsam, erreicht ihre Queue die Grenze, und `drop-head`
+verwirft die ältesten Nachrichten.
+
 ---
 
 ## Abschluss-Prüfung

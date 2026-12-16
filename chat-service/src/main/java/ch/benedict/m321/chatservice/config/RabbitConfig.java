@@ -29,9 +29,13 @@ public class RabbitConfig {
 
     // Scenario S6: a stuck instance's queue never holds more than 1000 messages.
     // RabbitMQ counts only ready messages against x-max-length, rabbitmqctl also shows
-    // the unacknowledged ones. 950 ready plus a prefetch of 50 make at most 1000.
-    static final int DELIVERY_QUEUE_MAX_LENGTH = 950;
-    static final int DELIVERY_PREFETCH = 50;
+    // the unacknowledged ones. 750 ready plus a prefetch of 250 make at most 1000.
+    static final int DELIVERY_QUEUE_MAX_LENGTH = 750;
+    static final int DELIVERY_PREFETCH = 250;
+    // Szenario S6: Auch eine gesunde Instanz muss eine Lastspitze von 5000 Nachrichten
+    // schaffen. Sie bestätigt deshalb 50 Nachrichten auf einmal statt jede einzeln,
+    // damit sie schnell genug liest und ihre eigene Queue die Grenze nicht erreicht.
+    static final int DELIVERY_ACK_BATCH_SIZE = 50;
 
     /**
      * Der Schreibweg. "durable" heisst: die Queue überlebt einen Neustart
@@ -71,7 +75,7 @@ public class RabbitConfig {
      * instance stops or misses its heartbeats. Not durable, because live
      * delivery has no value after a broker restart.
      *
-     * x-max-length with drop-head: a stuck instance keeps at most 950 ready
+     * x-max-length with drop-head: a stuck instance keeps at most 750 ready
      * messages, RabbitMQ throws away the oldest one for every new one.
      */
     @Bean
@@ -101,9 +105,12 @@ public class RabbitConfig {
      * One consumer, so the messages reach the clients in the order of the
      * queue, and the messages of one sender stay in order (S3). AUTO
      * acknowledges a message after the listener has returned, and the prefetch
-     * of 50 limits how many are unacknowledged at a time (S6). A message that
+     * of 250 limits how many are unacknowledged at a time (S6). A message that
      * fails is dropped instead of requeued: requeued, it would reach the
      * clients that already got it a second time.
+     *
+     * Bestätigt werden 50 Nachrichten auf einmal (DELIVERY_ACK_BATCH_SIZE), damit
+     * eine Lastspitze die Queue einer gesunden Instanz nicht überlaufen lässt.
      */
     @Bean
     public SimpleMessageListenerContainer deliveryListenerContainer(
@@ -115,6 +122,7 @@ public class RabbitConfig {
         container.setMessageListener(deliveryQueueListener);
         container.setAcknowledgeMode(AcknowledgeMode.AUTO);
         container.setPrefetchCount(DELIVERY_PREFETCH);
+        container.setBatchSize(DELIVERY_ACK_BATCH_SIZE);
         container.setConcurrentConsumers(1);
         container.setDefaultRequeueRejected(false);
         return container;

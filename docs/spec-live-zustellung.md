@@ -61,8 +61,10 @@ beim Client ist.
   `chat.persist` die Nachrichten inzwischen gepuffert hat.
 - **S6 – Hängende Instanz:** Eine pausierte Instanz liest ihre Queue nicht mehr. S6 verlangt
   maximal 1000 Nachrichten pro Queue. RabbitMQ zählt bei `x-max-length` nur die bereiten
-  Nachrichten, nicht die unbestätigten; mit Prefetch 50 können bis zu 50 unbestätigte
-  dazukommen. Deshalb steht `x-max-length` auf 950, damit es insgesamt höchstens 1000 sind.
+  Nachrichten, nicht die unbestätigten; mit Prefetch 250 können bis zu 250 unbestätigte
+  dazukommen. Deshalb steht `x-max-length` auf 750, damit es insgesamt höchstens 1000 sind.
+  Der Listener bestätigt 50 Nachrichten auf einmal statt jede einzeln. So liest eine gesunde
+  Instanz schnell genug, dass ihre eigene Queue bei 5000 Nachrichten die Grenze nicht erreicht.
   `drop-head` bedeutet: Ist die Queue voll, fliegt die älteste Nachricht raus. Der Client an
   der anderen Instanz erhält trotzdem alle 5000; nach dem Fortsetzen stellt die pausierte
   Instanz neue Nachrichten wieder zu.
@@ -82,12 +84,12 @@ beim Client ist.
 |---|---|---|---|
 | `chat.persist` | durable (Bewertung 1) | unverändert | bleibt liegen, batch-writer holt nach |
 | `chat.dlq` | durable (Bewertung 1) | unverändert | bleibt |
-| `chat.delivery.<Instanz-ID>` | exclusive, nicht durable | `x-max-length` 950, `x-overflow` drop-head | älteste Nachricht fliegt raus; Queue verschwindet mit der Instanz |
+| `chat.delivery.<Instanz-ID>` | exclusive, nicht durable | `x-max-length` 750, `x-overflow` drop-head | älteste Nachricht fliegt raus; Queue verschwindet mit der Instanz |
 
 Die Instanz-ID kommt aus `chat-service.instance-id` (`${HOSTNAME:${random.uuid}}`), im
 Container also der Hostname – deshalb hat jede skalierte Instanz ihre eigene Queue.
-Bestätigung der Zustell-Queue: `AUTO` (nach dem Senden an die Clients), Prefetch 50, ein
-Konsument. Begründung der Zahlen: siehe S6 oben und der Kommentar in `RabbitConfig.java`.
+Bestätigung der Zustell-Queue: `AUTO` (nach dem Senden an die Clients, 50 Nachrichten auf
+einmal), Prefetch 250, ein Konsument. Begründung der Zahlen: siehe S6 oben und der Kommentar in `RabbitConfig.java`.
 
 ## 4 Abnahmekriterien
 
