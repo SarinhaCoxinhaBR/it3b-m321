@@ -19,6 +19,12 @@
 #   scripts/scenarios.sh live-s3   a single one (live-s3 to live-s8), stack must be running
 # SSE clients run as curl containers in chat-net; they connect to every
 # chat-service instance by its container name, like the teacher's script.
+#
+# Abgabe 3 «Chat-Oberfläche» (docs/plan-chat-oberflaeche.md):
+#   scripts/scenarios.sh ui          alle Prüfungen am gateway, mit frischem Stack
+#   scripts/scenarios.sh ui-tests    eine einzelne (ui-tests, ui-s1, ui-stream, ui-s5, ui-s7)
+# Diese Prüfungen laufen von aussen über http://localhost:8080, so wie der
+# Browser. Sie brauchen curl auf dem eigenen Computer und für ui-tests npm.
 
 set -euo pipefail
 
@@ -188,27 +194,31 @@ s1() {
     fi
 }
 
-# S2: frischer Stack. Alle Dienste laufen, keiner veröffentlicht einen Port.
+# S2: frischer Stack. Alle Dienste laufen. Seit Abgabe 3 gehört das gateway
+# dazu: Es ist der einzige Dienst, der einen Port veröffentlichen darf.
 s2() {
-    title "S2: frischer Stack, kein veröffentlichter Port"
+    title "S2: frischer Stack, nur das gateway veröffentlicht einen Port"
     fresh
-    local running missing="" published="" id service
-    for service in rabbitmq chat-service postgres batch-writer; do
+    local running missing="" published="" id service port_entries
+    for service in rabbitmq chat-service postgres batch-writer gateway; do
         running=$(docker compose ps --status running --services)
         if ! printf '%s\n' "$running" | grep -qx "$service"; then
             missing="$missing $service"
         fi
     done
     for id in $(docker compose ps -q); do
-        if [ -n "$(docker port "$id")" ]; then
-            published="$published $(docker inspect -f '{{.Name}}' "$id")"
+        service=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$id")
+        if [ "$service" != "gateway" ] && [ -n "$(docker port "$id")" ]; then
+            published="$published $service"
         fi
     done
-    if grep -qE '^[[:space:]]*ports:' docker-compose.yml; then
-        published="$published docker-compose.yml"
+    # In docker-compose.yml darf genau ein ports:-Eintrag stehen, der des gateway.
+    port_entries=$(grep -cE '^[[:space:]]*ports:' docker-compose.yml || true)
+    if [ "$port_entries" -ne 1 ]; then
+        published="$published docker-compose.yml($port_entries ports:-Einträge)"
     fi
     if [ -z "$missing" ] && [ -z "$published" ]; then
-        pass S2 "4 Dienste laufen, kein Port veröffentlicht"
+        pass S2 "5 Dienste laufen, nur das gateway veröffentlicht einen Port"
     else
         fail S2 "läuft nicht:${missing:- -}; Port veröffentlicht:${published:- -}"
     fi
@@ -777,6 +787,191 @@ live_s8() {
     fi
 }
 
+# --- Chat-Oberfläche: Werkzeuge -----------------------------------------------
+
+# Unter dieser Adresse erreicht der Browser das gateway.
+GATEWAY_URL="http://localhost:8080"
+
+# Schickt eine Nachricht von aussen über das gateway und gibt den Statuscode
+# aus. Kommt keine Antwort, ist der Code 000. $1 = Text, $2 = Raum (optional).
+post_via_gateway() {
+    local text="$1" room="${2:-$ROOM_ID}" body
+    body="{\"roomId\":\"$room\",\"senderId\":\"skript\",\"senderName\":\"Szenario-Skript\",\"content\":\"$text\"}"
+    curl --silent --max-time 15 --output /dev/null --write-out "%{http_code}" \
+        --request POST --header "Content-Type: application/json" --data "$body" \
+        "$GATEWAY_URL/messages" || true
+}
+
+# Öffnet im Hintergrund einen Stream über das gateway und schreibt ihn in eine
+# Datei. Die Prozessnummer steht danach in STREAM_PID.
+# $1 = Datei, $2 = Raum, $3 = Last-Event-ID (optional).
+open_gateway_stream() {
+    local file="$1" room="$2" last_event_id="${3:-}"
+    if [ -n "$last_event_id" ]; then
+        curl --silent --no-buffer --max-time 60 --header "Last-Event-ID: $last_event_id" \
+            "$GATEWAY_URL/stream?roomId=$room" > "$file" &
+    else
+        curl --silent --no-buffer --max-time 60 "$GATEWAY_URL/stream?roomId=$room" > "$file" &
+    fi
+    STREAM_PID=$!
+}
+
+# Beendet den Stream aus open_gateway_stream, wie ein Browser, der weggeht.
+close_gateway_stream() {
+    kill "$STREAM_PID" 2>/dev/null || true
+    wait "$STREAM_PID" 2>/dev/null || true
+}
+
+# Wartet, bis in der Datei $1 mindestens $2 Events stehen, höchstens $3 Sekunden.
+wait_for_gateway_events() {
+    local file="$1" target="$2" timeout="$3" start="$SECONDS" count
+    while [ $((SECONDS - start)) -lt "$timeout" ]; do
+        count=$(grep -c '^data:' "$file" || true)
+        if [ "$count" -ge "$target" ]; then
+            return 0
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+# --- Chat-Oberfläche: Prüfungen -----------------------------------------------
+
+# Die Tests der Oberfläche. Raumwechsel (S4), Neuverbindung (S5), fremder Text
+# (S6) und Fehler beim Senden (S7) passieren im Browser: Dort misst kein curl,
+# deshalb prüfen sie die Tests in web-ui.
+ui_tests() {
+    title "Tests: npm test in web-ui (S4, S5, S6, S7)"
+    if ! command -v npm >/dev/null 2>&1; then
+        fail Tests "npm ist nicht installiert"
+        return
+    fi
+    if (cd web-ui && npm ci --silent && npm test --silent); then
+        pass Tests "alle Tests der Oberfläche grün"
+    else
+        fail Tests "npm test ist rot"
+    fi
+}
+
+# S1: ein Eingang. Die Oberfläche und der Weg zum chat-service liegen unter
+# derselben Adresse, und nur das gateway veröffentlicht einen Port.
+ui_s1() {
+    title "S1: ein Eingang unter $GATEWAY_URL"
+    fresh
+    local page="" page_found="nein" code other="" id service start="$SECONDS"
+    while [ $((SECONDS - start)) -lt 30 ]; do
+        page=$(curl --silent --max-time 5 "$GATEWAY_URL/" || true)
+        if printf '%s' "$page" | grep -q 'id="root"'; then
+            break
+        fi
+        sleep 2
+    done
+    if printf '%s' "$page" | grep -q 'id="root"'; then
+        page_found="ja"
+    fi
+    code=$(post_via_gateway "S1")
+    for id in $(docker compose ps -q); do
+        service=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.service"}}' "$id")
+        if [ "$service" != "gateway" ] && [ -n "$(docker port "$id")" ]; then
+            other="$other $service"
+        fi
+    done
+    if [ "$page_found" = "ja" ] && [ "$code" = "202" ] && [ -z "$other" ]; then
+        pass S1 "Oberfläche ausgeliefert, POST /messages ergibt 202, kein anderer Dienst mit Port"
+    else
+        fail S1 "Oberfläche ausgeliefert: $page_found; POST /messages: $code; andere Dienste mit Port:${other:- -}"
+    fi
+}
+
+# Der Stream bleibt nicht im gateway hängen: Eine Nachricht ist nach höchstens
+# 2 s beim Client. Ohne «proxy_buffering off» in gateway/nginx.conf käme sie nie.
+ui_stream() {
+    title "Stream: Nachricht kommt sofort durch das gateway"
+    local file code text start waited=-1
+    file=$(mktemp)
+    text="stream-$(new_uuid)"
+    open_gateway_stream "$file" "$ROOM_ID"
+    sleep 2
+    code=$(post_via_gateway "$text")
+    start="$SECONDS"
+    while [ $((SECONDS - start)) -le 5 ]; do
+        if grep -q "$text" "$file"; then
+            waited=$((SECONDS - start))
+            break
+        fi
+        sleep 1
+    done
+    close_gateway_stream
+    rm -f "$file"
+    if [ "$code" = "202" ] && [ "$waited" -ge 0 ] && [ "$waited" -le 2 ]; then
+        pass Stream "Nachricht nach $waited s am Stream"
+    else
+        fail Stream "POST: $code, am Stream nach $waited s (-1 = gar nicht)"
+    fi
+}
+
+# S5: Nachholen über das gateway. Ein Client, der mit Last-Event-ID neu
+# verbindet, bekommt genau die verpassten Nachrichten, jede ein Mal und in der
+# Reihenfolge, in der sie gesendet wurden. So verbindet auch der Browser neu.
+ui_s5() {
+    title "S5: Neuverbindung mit Last-Event-ID über das gateway"
+    local file room last_id i received="" expected="" count
+    file=$(mktemp)
+    # Ein eigener Raum, damit keine fremde Nachricht mitgezählt wird, zum
+    # Beispiel aus einem Browserfenster, das gerade offen ist.
+    room=$(new_uuid)
+    open_gateway_stream "$file" "$room"
+    sleep 2
+    post_via_gateway "vorher" "$room" >/dev/null
+    wait_for_gateway_events "$file" 1 10 || true
+    last_id=$(grep '^id:' "$file" | head -n 1 | cut -c4- | tr -d '\r' || true)
+    close_gateway_stream
+    for i in 1 2 3; do
+        post_via_gateway "verpasst-$i" "$room" >/dev/null
+        expected="$expected verpasst-$i"
+    done
+    open_gateway_stream "$file" "$room" "$last_id"
+    wait_for_gateway_events "$file" 3 10 || true
+    sleep 1
+    close_gateway_stream
+    count=$(grep -c '^data:' "$file" || true)
+    for i in $(grep '^data:' "$file" | sed 's/.*"content":"\([^"]*\)".*/\1/'); do
+        received="$received $i"
+    done
+    rm -f "$file"
+    if [ -n "$last_id" ] && [ "$count" -eq 3 ] && [ "$received" = "$expected" ]; then
+        pass S5 "genau die 3 verpassten Nachrichten in Reihenfolge, keine doppelt"
+    else
+        fail S5 "erwartet:$expected; bekommen ($count):${received:- -}"
+    fi
+}
+
+# S7: Ist der chat-service weg, antwortet das gateway schnell mit einem Fehler,
+# statt die Anfrage hängen zu lassen. Erst so kann die Oberfläche melden, dass
+# die Nachricht nicht gesendet ist. Danach geht das Senden wieder.
+ui_s7() {
+    title "S7: chat-service gestoppt, Senden schlägt schnell fehl"
+    local code_down code_up start waited
+    docker compose stop chat-service
+    start="$SECONDS"
+    code_down=$(post_via_gateway "S7 ohne chat-service")
+    waited=$((SECONDS - start))
+    docker compose start chat-service
+    start="$SECONDS"
+    while [ $((SECONDS - start)) -lt 120 ]; do
+        if chat_service_ready; then
+            break
+        fi
+        sleep 3
+    done
+    code_up=$(post_via_gateway "S7 danach")
+    if { [ "$code_down" = "502" ] || [ "$code_down" = "504" ]; } && [ "$waited" -le 5 ] && [ "$code_up" = "202" ]; then
+        pass S7 "ohne chat-service $code_down nach $waited s, danach wieder 202"
+    else
+        fail S7 "ohne chat-service: $code_down nach $waited s; danach: $code_up"
+    fi
+}
+
 # --- Ablauf ------------------------------------------------------------------
 
 # Führt die gewählten Szenarien aus und gibt am Ende eine Übersicht aus.
@@ -803,7 +998,8 @@ main() {
             "$command"
             ;;
         live)
-            # S1 and S2 are the same as in assignment 1: all tests, fresh stack without ports.
+            # S1 and S2 are the same as in assignment 1: all tests and a fresh stack.
+            # Since assignment 3 the gateway is the one service that publishes a port.
             load_env
             s1
             s2
@@ -819,8 +1015,21 @@ main() {
             # live-s3 becomes the function name live_s3.
             "${command//-/_}"
             ;;
+        ui)
+            load_env
+            ui_tests
+            ui_s1
+            ui_stream
+            ui_s5
+            ui_s7
+            ;;
+        ui-tests | ui-s1 | ui-stream | ui-s5 | ui-s7)
+            load_env
+            # Aus ui-s1 wird der Funktionsname ui_s1.
+            "${command//-/_}"
+            ;;
         *)
-            echo "Aufruf: scripts/scenarios.sh all | fresh | s1 ... s8 | live | live-s3 ... live-s8"
+            echo "Aufruf: scripts/scenarios.sh all | fresh | s1 ... s8 | live | live-s3 ... live-s8 | ui | ui-tests | ui-s1 | ui-stream | ui-s5 | ui-s7"
             exit 2
             ;;
     esac

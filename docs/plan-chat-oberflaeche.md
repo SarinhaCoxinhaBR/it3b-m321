@@ -377,7 +377,12 @@ scripts/scenarios.sh live
 2. `s2`, `port_entries=$(grep -cE … docker-compose.yml)`: Warum zählt das Skript die
    `ports:`-Einträge und verlangt genau 1?
 
-**Geprüft und korrigiert:** _(offen)_
+**Geprüft und korrigiert:** Von der KI geprüft: `scripts/scenarios.sh ui` 5 von 5, `all` 8 von 8 und `live`
+8 von 8 `BESTANDEN`. Nachfragen der KI vom 16.12.2026, meine Antworten in Stichworten: `ui-s5`
+besteht auch, wenn jemand gleichzeitig in «Allgemein» schreibt, weil die Prüfung einen eigenen
+Raum mit einer neuen zufälligen UUID benutzt. Mit einem zweiten `ports:`-Eintrag zählt S2 zwei
+und besteht nicht: In `docker-compose.yml` darf nur einer stehen, der des Gateways (von der KI
+ergänzt: Die Regel steht in `CLAUDE.md`, nur die Web-App ist über localhost erreichbar).
 
 ---
 
