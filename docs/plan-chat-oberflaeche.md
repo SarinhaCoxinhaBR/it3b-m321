@@ -194,7 +194,14 @@ Erwartet: die Seite kommt, und am Stream steht sofort `:connected`.
 3. `gateway/nginx.conf`, `resolver 127.0.0.11 valid=5s;` und `set $chat_service …`: Wann geht das
    Senden kaputt, wenn dort stattdessen nur `proxy_pass http://chat-service:8080;` steht?
 
-**Geprüft und korrigiert:** _(offen)_
+**Geprüft und korrigiert:** `docker compose up -d --build` und die curl-Befehle geprüft. Gegenprobe ohne
+`proxy_buffering off`: Nach 4 s kommt am Stream nichts an. Nachfragen der KI vom 16.12.2026, meine
+Antworten in Stichworten: Ohne `proxy_buffering off` bleiben die Nachrichten im Gateway hängen
+(erst nach einem Hinweis auf den Kommentar beantwortet). `127.0.0.1` ist die Adresse des eigenen
+Computers, das erste `8080` der Port dort. Das zweite `8080` hielt ich für einen Fehler, von der
+KI korrigiert: Es ist der Port im Container, auf dem nginx lauscht. Ohne `resolver` und Variable
+merkt sich nginx die Adresse des chat-service nur beim Start. Von der KI ergänzt: Kaputt geht es,
+sobald der chat-service eine neue Adresse bekommt, zum Beispiel als neuer Container.
 
 ---
 
