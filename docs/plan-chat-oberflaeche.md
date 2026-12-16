@@ -27,8 +27,10 @@ Die Aufträge pro Schritt hat die KI aus dem Gesamtauftrag abgeleitet. Jeder ent
 Commit. Committet wird ein Schritt erst, wenn die Fragen dazu beantwortet sind. Die Antworten
 kommen als Stichworte ins Feld «Geprüft und korrigiert».
 
-Die Spezifikation hat die KI nicht geschrieben. Sie hat nur das Gerüst mit Fragen angelegt. Der
-Code war am 16.12.2026 vor der Spezifikation fertig. Die Spezifikation entsteht deshalb danach und
+Die Spezifikation besteht aus meinen Antworten auf die Fragen der KI. Die KI hat das Gerüst
+angelegt, einzeln gefragt, meine Sätze eingetragen und Tippfehler korrigiert. War eine Antwort
+falsch, hat sie das gesagt, und ich habe neu formuliert. Den fertigen Text habe ich freigegeben.
+Der Code war am 16.12.2026 vor der Spezifikation fertig. Sie ist deshalb danach entstanden und
 nicht, wie bei Bewertung 1 und 2, vor dem ersten Schritt.
 
 ### Gesamtauftrag an die KI (Wortlaut)
