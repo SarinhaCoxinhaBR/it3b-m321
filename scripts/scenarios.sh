@@ -98,13 +98,15 @@ queue_consumers() {
     queue_value "$1" consumers
 }
 
-# Eine neue UUID in Kleinbuchstaben, auf macOS und Linux.
+# Eine neue zufällige UUID (Version 4) in Kleinbuchstaben. Aus 16 Zufallsbytes
+# selbst zusammengesetzt, weil Git Bash unter Windows weder uuidgen noch
+# /proc/sys/kernel/random/uuid kennt. /dev/urandom gibt es überall.
 new_uuid() {
-    if command -v uuidgen >/dev/null 2>&1; then
-        uuidgen | tr '[:upper:]' '[:lower:]'
-    else
-        cat /proc/sys/kernel/random/uuid
-    fi
+    local hex
+    hex=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+    # Die 4 steht für Version 4, das a für die übliche UUID-Variante.
+    printf '%s-%s-4%s-a%s-%s\n' \
+        "${hex:0:8}" "${hex:8:4}" "${hex:13:3}" "${hex:17:3}" "${hex:20:12}"
 }
 
 # Schickt $1 Nachrichten über POST /messages, 20 gleichzeitig, von innen aus
