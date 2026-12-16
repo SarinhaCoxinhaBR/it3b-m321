@@ -157,7 +157,7 @@ cd web-ui && npm ci && npm test && npm run build
 2. `web-ui/package.json`, `"build": "tsc --noEmit && vite build"`: Was prüft `tsc --noEmit`, und
    was passiert mit dem Build, wenn es einen Fehler findet?
 
-**Geprüft und korrigiert:** `npm test` und `npm run build` grün. Nachfragen der KI vom 16.12.2026, meine
+**Geprüft und korrigiert:** Von der KI geprüft: `npm test` und `npm run build` grün. Nachfragen der KI vom 16.12.2026, meine
 Antworten in Stichworten: Fehlt das Element `root`, liefert `getElementById` nichts. Ich schrieb
 zuerst `0`, von der KI korrigiert: `null`. `main.tsx` wirft dann einen Fehler, React startet nie
 und die Seite bleibt leer. `tsc --noEmit` prüft die Typen, `vite build` selbst prüft keine. Von der
@@ -194,7 +194,7 @@ Erwartet: die Seite kommt, und am Stream steht sofort `:connected`.
 3. `gateway/nginx.conf`, `resolver 127.0.0.11 valid=5s;` und `set $chat_service …`: Wann geht das
    Senden kaputt, wenn dort stattdessen nur `proxy_pass http://chat-service:8080;` steht?
 
-**Geprüft und korrigiert:** `docker compose up -d --build` und die curl-Befehle geprüft. Gegenprobe ohne
+**Geprüft und korrigiert:** Von der KI geprüft: `docker compose up -d --build` und die curl-Befehle. Gegenprobe ohne
 `proxy_buffering off`: Nach 4 s kommt am Stream nichts an. Nachfragen der KI vom 16.12.2026, meine
 Antworten in Stichworten: Ohne `proxy_buffering off` bleiben die Nachrichten im Gateway hängen
 (erst nach einem Hinweis auf den Kommentar beantwortet). `127.0.0.1` ist die Adresse des eigenen
@@ -228,7 +228,7 @@ cd web-ui && npx vitest run src/messages.test.ts
    bekannten ID die alte Liste zurück und keine Kopie?
 2. `canSend("   ")`: Was kommt zurück, und warum prüft der Server den Text trotzdem auch?
 
-**Geprüft und korrigiert:** `npx vitest run src/messages.test.ts` grün. Nachfragen der KI vom 16.12.2026,
+**Geprüft und korrigiert:** Von der KI geprüft: `npx vitest run src/messages.test.ts` grün. Nachfragen der KI vom 16.12.2026,
 meine Antworten in Stichworten: Bei einer bekannten ID sieht man auf dem Bildschirm keinen
 Unterschied. Von der KI ergänzt: `addMessage` gibt dann die alte Liste zurück, und weil es keine
 neue Liste ist, zeichnet React nichts neu. Der Server prüft den Text trotzdem, weil der Prüfung
@@ -260,7 +260,7 @@ cd web-ui && npx vitest run src/chatApi.test.ts
    Seite von `http://localhost:8080` geladen wurde, und warum braucht es kein CORS?
 2. Wann läuft der `catch`-Zweig, und warum läuft er bei einer Antwort `503` nicht?
 
-**Geprüft und korrigiert:** `npx vitest run src/chatApi.test.ts` grün. Nachfragen der KI vom 16.12.2026,
+**Geprüft und korrigiert:** Von der KI geprüft: `npx vitest run src/chatApi.test.ts` grün. Nachfragen der KI vom 16.12.2026,
 meine Antworten in Stichworten: CORS braucht es, wenn Protokoll, Host oder Port der Anfrage von
 denen der Seite abweichen. Von der KI ergänzt: Der `fetch` geht an `http://localhost:8080/messages`,
 also an denselben Ursprung. Bei `503` gibt `sendMessage` `false` zurück. Von der KI ergänzt: Der
@@ -298,7 +298,7 @@ cd web-ui && npx vitest run src/liveConnection.test.ts
 3. `clearTimeout(reconnectTimer);` in `close`: Was würde nach einem Raumwechsel passieren, wenn
    diese Zeile fehlt?
 
-**Geprüft und korrigiert:** `npx vitest run src/liveConnection.test.ts` grün. Nachfragen der KI vom
+**Geprüft und korrigiert:** Von der KI geprüft: `npx vitest run src/liveConnection.test.ts` grün. Nachfragen der KI vom
 16.12.2026, meine Antworten in Stichworten: Ist `browserGaveUp` `false`, ist der Browser noch in
 `CONNECTING` und verbindet selbst neu. Von der KI ergänzt: Bei `true` hat er aufgegeben, und
 `connect` öffnet nach 2 s selbst einen neuen Stream. Ein neues `EventSource` ist frisch und hat
@@ -338,7 +338,14 @@ Danach `http://localhost:8080` in zwei Fenstern öffnen und einander schreiben.
 3. `web-ui/src/MessageInput.tsx`: Welche Zeile sorgt dafür, dass der Text nach einem Fehler im
    Feld bleibt, und was würde ohne `event.preventDefault()` passieren?
 
-**Geprüft und korrigiert:** _(offen)_
+**Geprüft und korrigiert:** Von der KI geprüft: `npm test` grün (39 Tests), dazu zwei Fenster in Chrome, automatisch bedient. Nachfragen der KI
+vom 16.12.2026, meine Antworten in Stichworten: Beim Raumwechsel löscht React das alte Bauteil und
+ruft dabei die Aufräum-Funktion des `useEffect` auf (von der KI ergänzt: die Zeile
+`return closeConnection;`, dahinter steht `source.close()`). Schickt jemand `<b>fett</b>`, sehen
+die anderen genau diese Zeichen, weil React alles in geschweiften Klammern als reinen Text
+behandelt. Nach einem Fehler bleibt der Text im Feld, weil `setText("")` im `else`-Zweig bewusst
+fehlt. Ohne `event.preventDefault()` schickt der Browser das Formular auf die klassische Art ab
+(von der KI ergänzt: Dabei lädt die Seite neu, Liste und Stream sind weg).
 
 ---
 
