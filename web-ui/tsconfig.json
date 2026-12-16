@@ -1,0 +1,17 @@
+{
+  // Einstellungen für den TypeScript-Compiler. Er prüft hier nur die Typen
+  // ("noEmit"), das Übersetzen für den Browser macht Vite.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    // Damit TypeScript "import './style.css'" kennt.
+    "types": ["vite/client"]
+  },
+  "include": ["src", "vite.config.ts"]
+}

@@ -157,7 +157,11 @@ cd web-ui && npm ci && npm test && npm run build
 2. `web-ui/package.json`, `"build": "tsc --noEmit && vite build"`: Was prüft `tsc --noEmit`, und
    was passiert mit dem Build, wenn es einen Fehler findet?
 
-**Geprüft und korrigiert:** _(offen)_
+**Geprüft und korrigiert:** `npm test` und `npm run build` grün. Nachfragen der KI vom 16.12.2026, meine
+Antworten in Stichworten: Fehlt das Element `root`, liefert `getElementById` nichts. Ich schrieb
+zuerst `0`, von der KI korrigiert: `null`. `main.tsx` wirft dann einen Fehler, React startet nie
+und die Seite bleibt leer. `tsc --noEmit` prüft die Typen, `vite build` selbst prüft keine. Von der
+KI ergänzt: Wegen `&&` läuft `vite build` nach einem Typfehler gar nicht.
 
 ---
 
