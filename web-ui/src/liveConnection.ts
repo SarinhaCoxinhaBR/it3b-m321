@@ -37,6 +37,8 @@ export function openLiveConnection(
         const url = "/stream?roomId=" + roomId;
         const newSource = new EventSource(url);
 
+        // Läuft, sobald der Server den Stream angenommen hat. Die Seite zeigt
+        // dann «verbunden», und ChatRoom lädt nach dieser Meldung den Verlauf nach.
         newSource.onopen = () => {
             onStatus("connected");
         };
@@ -48,6 +50,8 @@ export function openLiveConnection(
             onMessage(message);
         };
 
+        // Läuft bei jedem Abbruch der Verbindung und bei jeder Fehlerantwort
+        // des Servers. Ohne diese Funktion bliebe ein toter Stream unbemerkt.
         newSource.onerror = () => {
             onStatus("reconnecting");
             // CONNECTING: Der Browser versucht es schon selbst wieder.

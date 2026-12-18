@@ -952,7 +952,13 @@ Dazu die Suche der KI nach Funktionen ohne Kommentar: null Treffer, auch bei den
 2. `newSource.onerror`: In welchem Fall öffnet unser Code selbst einen neuen Stream, und in welchem
    überlässt er das dem Browser?
 
-**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+**Geprüft und korrigiert:** Von der KI geprüft: `npm test` 68 von 68 grün, `npm run build` läuft
+durch. Die Suche nach Ereignis-Funktionen ohne Kommentar direkt darüber: null Treffer. Geändert sind
+vier Kommentarzeilen in `liveConnection.ts`, sonst nichts. Nachfragen der KI vom 18.12.2026, meine
+Antworten in Stichworten: Der Browser ruft `onopen` auf, sobald der Server den Stream angenommen hat,
+danach steht «verbunden» neben dem Raumnamen. Unser Code öffnet selbst einen neuen Stream, wenn der
+Browser aufgegeben hat (`CLOSED`). Im anderen Fall überlässt er das Wiederherstellen dem Browser. Von
+der KI korrigiert: Dieser Zustand heisst `CONNECTING`, ich schrieb «connection».
 
 ---
 
