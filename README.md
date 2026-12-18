@@ -21,6 +21,21 @@ docker-compose gestartet werden.
 
 Alle Aufgaben werden in **deinem Fork** gelöst. Das Original-Repository bleibt die Referenz.
 
+## Chat-App starten
+
+Dafür reicht Docker. Im Wurzelverzeichnis des Klons:
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+Danach läuft die App unter <http://localhost:8080>.
+
+Java, Maven und Node müssen dafür nicht installiert sein: Jeder Dienst wird in seinem eigenen
+Image gebaut, die Oberfläche im Image des Gateways. Java 21 und Maven braucht nur, wer die
+Java-Tests startet (`mvn clean test`), Node 24 nur für die Tests der Oberfläche (`npm test`).
+
 ## Bauen, testen, starten
 
 ```bash

@@ -985,7 +985,16 @@ im Browser.
    kein Node installiert sein?
 2. Wofür braucht man Java 21 und Maven, wenn die App auch ohne sie startet?
 
-**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+**Geprüft und korrigiert:** Von der KI geprüft: Der neue Abschnitt hat 15 Zeilen, keine vorhandene
+Zeile des `README.md` ist geändert. Alle drei Dienste mit eigenem Code bauen in ihrem Dockerfile:
+`gateway` mit `node:24-alpine`, `chat-service` und `batch-writer` mit `maven:3.9-eclipse-temurin-21`.
+Auf einer frischen Kopie, nur mit `.env.example` und `docker compose up -d --build`, bestanden die
+Szenarien S1 bis S7 am 18.12.2026 zwei Mal (vor diesem Schritt gemessen). Der Start im frischen Klon
+von GitHub nach genau diesem Abschnitt gehört zu Schritt 17. Nachfragen der KI vom 18.12.2026, meine
+Antworten in Stichworten: Node läuft nur im Build-Container von Docker, und das fertige Ergebnis wird
+ins nginx-Image kopiert, auf dem Host braucht es Node nicht. Java 21 und Maven braucht man nur zum
+Ausführen der Java-Tests (`mvn clean test`). Von der KI ergänzt: Auch `scripts/scenarios.sh all` und
+`live` brauchen beides, weil sie `mvn clean test` als S1 starten.
 
 ---
 
