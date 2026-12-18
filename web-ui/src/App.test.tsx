@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "./App";
+import { HISTORY_RELOAD_DELAY_MILLIS } from "./ChatRoom";
+import { RECONNECT_DELAY_MILLIS } from "./liveConnection";
 import type { ChatMessage } from "./messages";
 import { ROOMS } from "./rooms";
 import { FakeEventSource } from "./testing/FakeEventSource";
@@ -40,6 +42,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    vi.useRealTimers();
 });
 
 /** Baut eine Nachricht im ersten Raum. */
@@ -81,6 +84,35 @@ function receiveMessage(streamIndex: number, id: string, content: string): void 
     // act sagt React: Hier ändert sich etwas, zeichne danach neu.
     act(() => {
         stream.simulateMessage(data);
+    });
+}
+
+/** Spielt den Server: Der Stream mit dieser Nummer steht, die Seite ist verbunden. */
+function openStream(streamIndex: number): void {
+    const stream = FakeEventSource.instances[streamIndex];
+    act(() => {
+        stream.simulateOpen();
+    });
+}
+
+/**
+ * Spielt den Neustart des chat-service: Der Stream bricht ab, der Browser
+ * gibt auf, und nach der Wartezeit öffnet die Oberfläche einen neuen Stream.
+ */
+async function breakStreamAndReconnect(streamIndex: number): Promise<void> {
+    const stream = FakeEventSource.instances[streamIndex];
+    act(() => {
+        stream.simulateError(FakeEventSource.CLOSED);
+    });
+    await act(async () => {
+        await vi.advanceTimersByTimeAsync(RECONNECT_DELAY_MILLIS);
+    });
+}
+
+/** Dreht die Uhr vor, bis die Seite den Verlauf nach dem Verbinden nachgeladen hat. */
+async function waitForHistoryReload(): Promise<void> {
+    await act(async () => {
+        await vi.advanceTimersByTimeAsync(HISTORY_RELOAD_DELAY_MILLIS);
     });
 }
 
@@ -148,6 +180,72 @@ test("shows a hint when the history cannot be loaded and still shows live messag
     const hint = screen.getByText(/Der Verlauf konnte nicht geladen werden/);
     expect(hint).not.toBeNull();
     expect(shownContents()).toEqual(["trotzdem da"]);
+});
+
+/**
+ * S5: Der chat-service startet neu. Eine Nachricht wird gesendet, bevor der
+ * neue Stream offen ist. Sie kommt nie über den Stream, steht danach aber im
+ * Verlauf, und die Seite holt sie von dort.
+ */
+test("shows a message that was sent while the stream was down", async () => {
+    vi.useFakeTimers();
+    await renderApp();
+    openStream(0);
+    receiveMessage(0, "1", "vor dem Neustart");
+
+    await breakStreamAndReconnect(0);
+    storedHistory = [messageInFirstRoom("1", "vor dem Neustart"), messageInFirstRoom("2", "aus der Lücke")];
+    openStream(1);
+    await waitForHistoryReload();
+
+    expect(shownContents()).toEqual(["vor dem Neustart", "aus der Lücke"]);
+});
+
+/**
+ * S5: Nach einer Neuverbindung kommt eine Nachricht noch einmal, über den
+ * neuen Stream und im nachgeladenen Verlauf. Sie steht trotzdem ein Mal da.
+ */
+test("shows a message only once when it arrives again after a reconnect", async () => {
+    vi.useFakeTimers();
+    await renderApp();
+    openStream(0);
+    receiveMessage(0, "1", "Grüezi mitenand");
+
+    await breakStreamAndReconnect(0);
+    storedHistory = [messageInFirstRoom("1", "Grüezi mitenand")];
+    openStream(1);
+    receiveMessage(1, "1", "Grüezi mitenand");
+    await waitForHistoryReload();
+
+    expect(FakeEventSource.instances.length).toBe(2);
+    expect(shownContents()).toEqual(["Grüezi mitenand"]);
+});
+
+/** S5: Während die Verbindung weg ist, sagt die Seite das. */
+test("says that the connection is interrupted while the stream is down", async () => {
+    await renderApp();
+    openStream(0);
+    const stream = FakeEventSource.instances[0];
+
+    act(() => {
+        stream.simulateError(FakeEventSource.CONNECTING);
+    });
+
+    const statusText = screen.getByText(/Verbindung unterbrochen/);
+    expect(statusText).not.toBeNull();
+});
+
+/** Nach dem Raumwechsel lädt die Seite für den alten Raum nichts mehr nach. */
+test("does not reload the history of the old room after the room changes", async () => {
+    vi.useFakeTimers();
+    await renderApp();
+    openStream(0);
+
+    await openRoom(ROOMS[1].name);
+    await waitForHistoryReload();
+
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenLastCalledWith("/messages?roomId=" + ROOMS[1].id);
 });
 
 /** Der Weg einer Nachricht endet hier: Sie steht in der Seite. */

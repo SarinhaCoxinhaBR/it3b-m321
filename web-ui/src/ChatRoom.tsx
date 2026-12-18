@@ -24,6 +24,13 @@ function statusText(status: ConnectionStatus): string {
     return "Verbindung unterbrochen, verbinde neu …";
 }
 
+/**
+ * So lange wartet die Seite nach dem Verbinden, bis sie den Verlauf nachlädt.
+ * Der batch-writer schreibt in Paketen: Eine eben gesendete Nachricht steht
+ * erst nach etwa 200 ms in der Datenbank. Eine Sekunde ist das Fünffache.
+ */
+export const HISTORY_RELOAD_DELAY_MILLIS = 1000;
+
 /** Die Meldung, wenn der Verlauf nicht geladen werden konnte. */
 const HISTORY_FAILED_TEXT = "Der Verlauf konnte nicht geladen werden. Neue Nachrichten erscheinen trotzdem.";
 
@@ -43,6 +50,9 @@ export function ChatRoom(props: ChatRoomProps) {
 
     // Läuft ein Mal, nachdem das Bauteil zum ersten Mal gezeichnet ist.
     useEffect(() => {
+        // Der Wecker für das Nachladen des Verlaufs, siehe handleStatus.
+        let reloadTimer: ReturnType<typeof setTimeout> | undefined = undefined;
+
         /** Setzt eine Nachricht aus dem Stream in die angezeigte Liste. */
         function showMessage(message: ChatMessage): void {
             // setMessages bekommt eine Funktion, weil mehrere Nachrichten kurz
@@ -50,25 +60,49 @@ export function ChatRoom(props: ChatRoomProps) {
             setMessages((currentMessages) => addMessage(currentMessages, message));
         }
 
-        /** S2: Holt den Verlauf und setzt ihn vor die Nachrichten aus dem Stream. */
+        /** S2: Holt den Verlauf und führt ihn mit den angezeigten Nachrichten zusammen. */
         async function showHistory(): Promise<void> {
             const history = await loadHistory(roomId);
             if (history === null) {
                 setHistoryFailed(true);
                 return;
             }
+            setHistoryFailed(false);
             setMessages((currentMessages) => addHistory(currentMessages, history));
+        }
+
+        /**
+         * S5: Läuft bei jeder Meldung des Streams. Steht die Verbindung, holt
+         * die Seite den Verlauf eine Sekunde später noch einmal.
+         *
+         * Nach einem Neustart nimmt der chat-service schon Nachrichten an,
+         * bevor dieser Stream wieder offen ist. Solche Nachrichten kommen nie
+         * über den Stream. Sie stehen nur in der Datenbank, also im Verlauf.
+         */
+        function handleStatus(newStatus: ConnectionStatus): void {
+            setStatus(newStatus);
+            if (newStatus === "connected") {
+                clearTimeout(reloadTimer);
+                reloadTimer = setTimeout(showHistory, HISTORY_RELOAD_DELAY_MILLIS);
+            }
         }
 
         // Der Stream öffnet sofort und wartet nicht auf den Verlauf. Würde er
         // erst nach dem Laden geöffnet, ginge eine Nachricht verloren, die in
         // dieser Zeit eintrifft: Sie stünde weder im Verlauf noch im Stream.
-        const closeConnection = openLiveConnection(roomId, showMessage, setStatus);
+        const closeConnection = openLiveConnection(roomId, showMessage, handleStatus);
         showHistory();
 
-        // S4: Diese Funktion ruft React auf, wenn das Bauteil verschwindet,
-        // also beim Raumwechsel. Sie schliesst den Stream des alten Raums.
-        return closeConnection;
+        /**
+         * S4: Diese Funktion ruft React auf, wenn das Bauteil verschwindet,
+         * also beim Raumwechsel. Sie schliesst den Stream des alten Raums
+         * und stellt den Wecker ab, damit nichts mehr für ihn geladen wird.
+         */
+        function closeRoom(): void {
+            clearTimeout(reloadTimer);
+            closeConnection();
+        }
+        return closeRoom;
     }, [roomId]);
 
     let historyHint = null;

@@ -43,10 +43,57 @@ test("does not change the old list", () => {
     expect(messagesBefore.length).toBe(1);
 });
 
-/** S2: Der Verlauf steht vor dem, was schon aus dem Stream da ist. */
-test("puts the history in front of the messages from the stream", () => {
-    const fromHistory = messageWithId("1");
-    const fromStream = messageWithId("2");
+/** Baut eine Nachricht mit einer bestimmten Sendezeit. */
+function messageSentAt(id: string, sentAt: string): ChatMessage {
+    const message = messageWithId(id);
+    message.sentAt = sentAt;
+    return message;
+}
+
+/** S5: Eine Nachricht aus der Lücke kommt zwischen die angezeigten, an ihren Platz. */
+test("puts a message from the history between the shown messages by its time", () => {
+    const beforeTheGap = messageSentAt("1", "2026-12-18T10:00:00Z");
+    const fromTheGap = messageSentAt("2", "2026-12-18T10:00:05Z");
+    const afterTheGap = messageSentAt("3", "2026-12-18T10:00:10Z");
+    const shownMessages = [beforeTheGap, afterTheGap];
+    const history = [beforeTheGap, fromTheGap, afterTheGap];
+
+    const messages = addHistory(shownMessages, history);
+
+    expect(messages).toEqual([beforeTheGap, fromTheGap, afterTheGap]);
+});
+
+/** S5: Eine angezeigte Nachricht, die älter ist als der Verlauf, bleibt zuoberst. */
+test("keeps a shown message that is older than the history at the top", () => {
+    const olderThanHistory = messageSentAt("1", "2026-12-18T09:00:00Z");
+    const inHistory = messageSentAt("2", "2026-12-18T10:00:00Z");
+
+    const messages = addHistory([olderThanHistory, inHistory], [inHistory]);
+
+    expect(messages).toEqual([olderThanHistory, inHistory]);
+});
+
+/**
+ * Weder die angezeigte Liste noch der Verlauf werden verändert. Der Verlauf
+ * steht hier absichtlich verkehrt herum: Ohne die Kopie in addHistory würde
+ * sort() ihn umdrehen.
+ */
+test("does not change the shown list or the history", () => {
+    const newer = messageSentAt("2", "2026-12-18T10:00:10Z");
+    const older = messageSentAt("1", "2026-12-18T10:00:00Z");
+    const shownMessages = [newer];
+    const history = [newer, older];
+
+    addHistory(shownMessages, history);
+
+    expect(shownMessages).toEqual([newer]);
+    expect(history).toEqual([newer, older]);
+});
+
+/** S2: Der Verlauf ist älter als die Nachrichten aus dem Stream und steht darum davor. */
+test("puts the older history in front of the messages from the stream", () => {
+    const fromHistory = messageSentAt("1", "2026-12-18T10:00:00Z");
+    const fromStream = messageSentAt("2", "2026-12-18T10:00:10Z");
 
     const messages = addHistory([fromStream], [fromHistory]);
 

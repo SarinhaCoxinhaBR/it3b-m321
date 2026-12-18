@@ -703,7 +703,23 @@ Danach die acht Szenarien des Auftrags in Chrome, auf einem frisch gebauten Stac
    den Verlauf einfach vorne anzuhängen?
 3. S5: Warum hilft `Last-Event-ID` nach `docker compose restart chat-service` nicht?
 
-**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+**Geprüft und korrigiert:** Von der KI geprüft: Am Stand dieses Commits `npm test` 60 von 60 grün,
+`npm run build` läuft durch. In Chrome mit drei Fenstern die Szenarien S1 bis S7 des Auftrags, auf
+einer frischen Kopie und nur mit Docker: 21 von 21 Prüfungen, zwei Mal gemessen (zusammen mit dem
+Code von Schritt 18). Gegenprobe am Stand des Tags `bewertung-3`, also ohne diesen Schritt: 19 von
+21, zwei Mal, es scheitern S5 und S7 wie am Morgen. Ein zweiter, unabhängiger KI-Lauf fand am Code
+keinen Fehler, aber einen ungenauen Kommentar in `addHistory` und einen Test, der auch ohne die
+Kopie vor `sort()` grün blieb. Beides hat die KI vor dem Commit nachgebessert. Ohne die Kopie wird
+der Test jetzt rot. Nachfragen der KI vom 18.12.2026, meine Antworten in Stichworten: Die Seite
+wartet eine Sekunde, weil der batch-writer Nachrichten erst nach 200 ms in die Datenbank schreibt
+und auch die zuletzt gesendete gespeichert sein muss, bevor der Verlauf geladen wird. Sortiert wird
+nach `sentAt`, weil sich Nachrichten aus Stream und Datenbank zeitlich überlappen und in
+unterschiedlicher Reihenfolge eintreffen. Von der KI ergänzt: Die Nachrichten aus der Lücke gehören
+zwischen die schon angezeigten, vorne angehängt stünden sie zuoberst. `Last-Event-ID` hilft nicht,
+weil der neu gestartete chat-service die Events des alten Prozesses nicht kennt und die Nachrichten
+aus der Zeit des Neustarts nie über den Stream gingen, sie stehen nur in der Datenbank. Von der KI
+ergänzt: Der Puffer für `Last-Event-ID` liegt im Speicher des chat-service und ist nach dem
+Neustart leer.
 
 ---
 

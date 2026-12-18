@@ -32,20 +32,39 @@ export function addMessage(messages: ChatMessage[], newMessage: ChatMessage): Ch
 }
 
 /**
- * Setzt den Verlauf vor die Nachrichten, die schon aus dem Stream da sind (S2).
+ * Vergleicht zwei Nachrichten nach ihrer Sendezeit. sort() braucht diese
+ * Funktion: Eine negative Zahl heisst, die erste Nachricht ist die ältere.
+ */
+function compareBySentAt(first: ChatMessage, second: ChatMessage): number {
+    const firstTime = Date.parse(first.sentAt);
+    const secondTime = Date.parse(second.sentAt);
+    return firstTime - secondTime;
+}
+
+/**
+ * Führt den Verlauf und die angezeigten Nachrichten zusammen: jede Nachricht
+ * ein Mal, die älteste zuerst (S2, S5).
  *
  * Der Stream ist offen, bevor der Verlauf geladen ist. Eine Nachricht kann
  * deshalb in beiden stehen. addMessage lässt sie nur einmal durch.
  *
- * @param messages was die Seite im Moment zeigt, also Nachrichten aus dem Stream
+ * Sortiert wird, weil der Verlauf auch nach einer Neuverbindung geholt wird
+ * (S5). Dann enthält er Nachrichten aus der Lücke, und die gehören zwischen
+ * die schon angezeigten, nicht davor und nicht ans Ende.
+ *
+ * @param messages was die Seite im Moment zeigt
  * @param history  der Verlauf vom Server, die älteste Nachricht zuerst
  */
 export function addHistory(messages: ChatMessage[], history: ChatMessage[]): ChatMessage[] {
-    let result = history;
+    let merged = history;
     for (const message of messages) {
-        result = addMessage(result, message);
+        merged = addMessage(merged, message);
     }
-    return result;
+    // sort() verändert die Liste, auf der es läuft. Kommt nichts Neues dazu,
+    // ist merged noch der Verlauf des Aufrufers. Darum zuerst eine Kopie.
+    const sorted = [...merged];
+    sorted.sort(compareBySentAt);
+    return sorted;
 }
 
 /**
