@@ -819,7 +819,20 @@ unterscheiden) und S6 (2000 Zeichen brechen um).
 2. `web-ui/src/theme.ts`: Warum liegt die Wahl im `localStorage` und der Name im `sessionStorage`?
 3. Woran erkennt jemand die eigene Nachricht, der Farben schlecht unterscheiden kann?
 
-**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+**Geprüft und korrigiert:** Von der KI geprüft: `npm test` 68 von 68 grün, zwei Mal, `npm run build`
+läuft durch. In Chrome in beiden Modi, zwei Mal: 8 von 8 Prüfungen. S3: eigene Nachricht rechts,
+fremde links, andere Farbe. Kontrast der Schrift: hell 7.1 (eigene) und 18.1 (fremde), dunkel 5.7
+und 13.5, verlangt sind mindestens 4.5. S6: 2000 Zeichen brechen in beiden Modi um. Die Wahl bleibt
+nach dem Neuladen. Die Szenarien S1 bis S7 mit diesem Code: 21 von 21, zwei Mal. Der unabhängige
+KI-Lauf fand in `App.theme.test.tsx` einen unnötigen Umweg über `container`, die KI hat ihn vor dem
+Commit entfernt. Nachfragen der KI vom 18.12.2026, meine Antworten in Stichworten: Die Farben stehen
+als Variablen da, damit man das Thema zentral an einer Stelle wechseln kann und alle Elemente die
+neue Farbe übernehmen, ohne jede Stelle einzeln anzupassen. `localStorage` ist tab-übergreifend, so
+ist das Thema in allen Fenstern gleich. `sessionStorage` gilt pro Tab, damit zwei Fenster
+nebeneinander unterschiedliche Namen tragen können. Von der KI ergänzt: Ein schon offenes zweites
+Fenster wechselt erst beim nächsten Laden, und `localStorage` bleibt auch nach dem Schliessen des
+Browsers. Wer Farben schlecht unterscheidet, erkennt die eigene Nachricht an der Position rechts
+(`align-self: flex-end`).
 
 ---
 

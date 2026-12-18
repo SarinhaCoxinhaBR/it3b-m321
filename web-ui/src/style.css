@@ -1,12 +1,51 @@
-/* Farben und Abstände an einem Ort, damit sie überall gleich sind. */
-:root {
-    --green: #0c6e48;
-    --green-light: #e7f1eb;
-    --line: #dfe3de;
-    --background: #f6f7f4;
-    --text: #0e1512;
-    --muted: #5a625c;
+/*
+ * Alle Farben an einem Ort, damit sie überall gleich sind. Die Werte hier
+ * gelten für den hellen Modus. Der dunkle Modus gleich darunter überschreibt
+ * nur die Farben, am Aufbau ändert er nichts.
+ */
+.app {
+    /* Violett: der Knopf «Senden» und die eigenen Nachrichten. */
+    --accent: #6d28d9;
+    /* Violette Schrift auf dem Hintergrund, zum Beispiel «verbunden». */
+    --accent-text: #6d28d9;
+    /* Schrift auf violettem Grund. */
+    --on-accent: #ffffff;
+    /* Die Seitenleiste mit den Räumen. */
+    --sidebar: #5b21b6;
+    --sidebar-text: #ffffff;
+    --sidebar-muted: #d6c8fb;
+    --sidebar-hover: #6a2fc9;
+    --sidebar-current: #ffffff;
+    --sidebar-current-text: #5b21b6;
+    /* Flächen: Kopf und Eingabeleiste, Eingabefelder, fremde Nachrichten. */
+    --panel: #ffffff;
+    --field: #ffffff;
+    --bubble: #ffffff;
+    --line: #e2ddef;
+    --background: #f7f5fb;
+    --text: #17132a;
+    --muted: #6a6480;
     --error: #b42318;
+    --disabled: #c4c0cf;
+}
+
+/* Der dunkle Modus: App setzt die Klasse dark, wenn er gewählt ist. */
+.app.dark {
+    --accent: #7c3aed;
+    --accent-text: #b79dff;
+    --sidebar: #3b1a80;
+    --sidebar-hover: #4a2399;
+    --sidebar-current: #7c3aed;
+    --sidebar-current-text: #ffffff;
+    --panel: #1c1830;
+    --field: #241f3a;
+    --bubble: #221d38;
+    --line: #322b52;
+    --background: #14111f;
+    --text: #ece9f7;
+    --muted: #a39cc0;
+    --error: #ff8a80;
+    --disabled: #4a4466;
 }
 
 * {
@@ -16,15 +55,19 @@
 body {
     margin: 0;
     font-family: system-ui, sans-serif;
-    color: var(--text);
-    background: var(--background);
 }
 
 input[type="text"] {
     font: inherit;
     padding: 8px 10px;
+    color: var(--text);
+    background: var(--field);
     border: 1px solid var(--line);
     border-radius: 8px;
+}
+
+input[type="text"]::placeholder {
+    color: var(--muted);
 }
 
 /* --- Aufbau: Kopf oben, darunter links die Räume und rechts der Chat --- */
@@ -33,6 +76,8 @@ input[type="text"] {
     display: flex;
     flex-direction: column;
     height: 100vh;
+    color: var(--text);
+    background: var(--background);
 }
 
 .app-header {
@@ -40,13 +85,31 @@ input[type="text"] {
     align-items: center;
     justify-content: space-between;
     padding: 12px 20px;
-    background: white;
+    background: var(--panel);
     border-bottom: 1px solid var(--line);
 }
 
 .app-header h1 {
     margin: 0;
     font-size: 20px;
+}
+
+/* Rechts im Kopf: der Knopf für den Farbmodus und das Feld für den Namen. */
+.header-tools {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.theme-toggle {
+    padding: 7px 14px;
+    color: var(--text);
+    background: var(--field);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
 }
 
 .name {
@@ -69,8 +132,8 @@ input[type="text"] {
 .rooms {
     width: 200px;
     padding: 16px;
-    background: white;
-    border-right: 1px solid var(--line);
+    color: var(--sidebar-text);
+    background: var(--sidebar);
 }
 
 .rooms h2 {
@@ -78,7 +141,7 @@ input[type="text"] {
     font-size: 12px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--muted);
+    color: var(--sidebar-muted);
 }
 
 .rooms ul {
@@ -92,6 +155,7 @@ input[type="text"] {
     padding: 8px 10px;
     border: 0;
     border-radius: 8px;
+    color: var(--sidebar-text);
     background: transparent;
     font: inherit;
     text-align: left;
@@ -99,12 +163,12 @@ input[type="text"] {
 }
 
 .room:hover {
-    background: var(--background);
+    background: var(--sidebar-hover);
 }
 
 .room.current {
-    background: var(--green-light);
-    color: var(--green);
+    background: var(--sidebar-current);
+    color: var(--sidebar-current-text);
     font-weight: 600;
 }
 
@@ -136,7 +200,7 @@ input[type="text"] {
 }
 
 .status.connected {
-    color: var(--green);
+    color: var(--accent-text);
 }
 
 .status.reconnecting {
@@ -162,19 +226,23 @@ input[type="text"] {
     list-style: none;
 }
 
+/* Eine fremde Nachricht: links, auf heller oder dunkler Fläche. */
 .message {
     align-self: flex-start;
     max-width: 70%;
     padding: 8px 12px;
-    background: white;
+    background: var(--bubble);
     border: 1px solid var(--line);
     border-radius: 12px;
 }
 
+/* Die eigene Nachricht: rechts und violett (S3). Auch wer Farben schlecht
+   unterscheidet, erkennt sie an der Seite. */
 .message.own {
     align-self: flex-end;
-    background: var(--green-light);
-    border-color: #cde5d8;
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
 }
 
 .sender {
@@ -186,6 +254,12 @@ input[type="text"] {
 .time {
     font-size: 12px;
     color: var(--muted);
+}
+
+/* Auf violettem Grund wäre die graue Uhrzeit kaum lesbar. */
+.message.own .time {
+    color: var(--on-accent);
+    opacity: 0.8;
 }
 
 .content {
@@ -206,7 +280,7 @@ input[type="text"] {
 
 .input {
     padding: 12px 20px;
-    background: white;
+    background: var(--panel);
     border-top: 1px solid var(--line);
 }
 
@@ -223,14 +297,14 @@ input[type="text"] {
     padding: 8px 16px;
     border: 0;
     border-radius: 8px;
-    background: var(--green);
-    color: white;
+    background: var(--accent);
+    color: var(--on-accent);
     font: inherit;
     cursor: pointer;
 }
 
 .input button:disabled {
-    background: #b9c4bd;
+    background: var(--disabled);
     cursor: not-allowed;
 }
 
