@@ -151,6 +151,7 @@ web-ui/
 | 17 | `docs: Stand der Prüfung vor der Abgabe` | Zum Schluss: die acht Szenarien noch einmal auf einem frischen Klon |
 | 18 | `feat: Oberfläche in Violett, mit hellem und dunklem Modus` | Mein Wunsch vom 18.12.2026, siehe zweite Umplanung. Kommt nach Schritt 15 und vor Schritt 16 und 17, damit Skizze und Schlussprüfung den endgültigen Stand zeigen |
 | 19 | `feat: Räume ins Archiv legen und zurückholen (Extra)` | Extra, eigene Idee. Zuletzt, nach den acht Szenarien, und nur nach Absprache mit der Lehrperson. Wird es nicht gebaut, steht das hier im Plan |
+| 20 | `docs: Skizze der Chat-Oberfläche` | Dritte Umplanung: ein Bild statt einer Handzeichnung. Auf meinen Wunsch sofort, vor Schritt 15 und 18 |
 
 ---
 
@@ -830,6 +831,25 @@ Danach die acht Szenarien noch einmal.
 2. Landet etwas davon in der Datenbank?
 
 **Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+
+---
+
+## Umplanung vom 18.12.2026 (3): Die Skizze ist ein Bild, keine Handzeichnung
+
+**Änderungsgrund:** In Schritt 16 steht: «Die Skizze des Bildschirms zeichne ich.» Das gilt nicht
+mehr. Die Lehrperson hat mir am 18.12.2026 gesagt, die Skizze müsse nicht selbst gezeichnet sein.
+
+**Was stattdessen gilt:** Die Skizze ist das Bild `docs/skizze-chat-oberflaeche.png`. Es ist mit
+ChatGPT erzeugt (Herkunft laut Datei: chatgpt.com) und zeigt dieselben vier Fenster wie die
+Beispielbilder, die die KI (Claude) vorher gemacht hat: Variante A und B, je hell und dunkel, mit
+einem Archiv in der Seitenleiste.
+
+**Unterschied zur Oberfläche:** Gebaut wird Variante A (Schritt 18). Das Archiv ist das Extra aus
+Schritt 19 und noch nicht gebaut. Das Logo in der Seitenleiste und die runden Formen des Bildes
+sind nicht geplant.
+
+**Reihenfolge:** Das Bild wird auf meinen Wunsch sofort committet und gepusht, vor den Schritten 15
+und 18. Die warten noch auf meine Antworten zu den Fragen der KI.
 
 ---
 

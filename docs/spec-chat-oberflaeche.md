@@ -79,6 +79,10 @@ wurde noch nicht in die Datenbank geschrieben, weshalb `GET /messages` sie nicht
 
 ## 2 Verhalten
 
+### Bildschirm
+
+![Skizze des Bildschirms: vier Varianten der Chat-Oberfläche, hell und dunkel](skizze-chat-oberflaeche.png)
+
 ### Normalfall
 
 1. `MessageInput`: Klick auf «Senden».
