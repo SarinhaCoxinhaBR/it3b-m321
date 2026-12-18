@@ -738,7 +738,21 @@ Worten.
 **Test:** Jeder Punkt aus Abschnitt 04 des Auftrags («Spezifikation») steht in
 `docs/spec-chat-oberflaeche.md`.
 
-**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+**Geprüft und korrigiert:** Die KI hat mir am 18.12.2026 zuerst 14 Fragen gestellt, danach nochmals
+neun, und zu einigen die Fakten aus dem Code dazugeschrieben (Statuscodes, Namen der Felder, Wortlaut
+der Meldungen). Meine erste Fassung der Antworten passte an zehn Stellen nicht zu meinem Code, zum
+Beispiel bei den Namen der Felder, beim Umschalter und bei S5. Die KI hat die Abweichungen
+aufgelistet und diese Fassung nicht eingetragen. Danach habe ich neu geantwortet. Die KI hat jede
+Antwort gegen den Code geprüft und eingetragen. Für S5 und den Umschalter hat sie meine Antworten
+auf die Fragen zu Schritt 15 und 18 verwendet. Von der KI korrigiert: Nach dem Neuladen ist das
+Design nicht wieder hell, eine gespeicherte Wahl gilt weiter. Von der KI stammen in der
+Spezifikation: die Daten in der Zeile zum Auftrag, der Satz «Sonst hat die Oberfläche keine» bei den
+Extras, die Überschriften, der Schlusssatz bei «Änderung am Backend», die Spalte «Erwartet» der
+Handgriffe (aus meinen Antworten zusammengesetzt) und weiterhin die Zeilen S2 und S3 der
+Abnahmekriterien. Die Sätze der KI vom 18.12.2026 in 1.5, bei den Bausteinen und zum Neuladen sind
+durch meine ersetzt. Von der KI geprüft: Jeder Punkt aus Abschnitt 04 des Auftrags steht jetzt in
+der Spezifikation: Technologie, Vertrag mit `GET /stream`, Skizze, die Fälle S1 bis S8, Extras,
+Abnahmekriterien mit Handgriff, Begründung der Änderung am Backend.
 
 ---
 
@@ -861,7 +875,9 @@ Danach die acht Szenarien noch einmal.
 1. Sieht das andere Fenster, dass ich einen Raum archiviert habe? Warum?
 2. Landet etwas davon in der Datenbank?
 
-**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+**Geprüft und korrigiert:** Nicht gebaut. Mein Entscheid vom 18.12.2026: «Das Archiv baue ich nicht,
+das bleibt hinter dem Pflichtumfang zurück.» Es gibt dazu keinen Commit. In der Spezifikation steht
+es unter «Extras».
 
 ---
 
