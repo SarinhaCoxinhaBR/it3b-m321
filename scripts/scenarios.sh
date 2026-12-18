@@ -22,7 +22,7 @@
 #
 # Abgabe 3 «Chat-Oberfläche» (docs/plan-chat-oberflaeche.md):
 #   scripts/scenarios.sh ui          alle Prüfungen am gateway, mit frischem Stack
-#   scripts/scenarios.sh ui-tests    eine einzelne (ui-tests, ui-s1, ui-stream, ui-s5, ui-s7)
+#   scripts/scenarios.sh ui-tests    eine einzelne (ui-tests, ui-s1, ui-s2, ui-stream, ui-s5, ui-s7)
 # Diese Prüfungen laufen von aussen über http://localhost:8080, so wie der
 # Browser. Sie brauchen curl auf dem eigenen Computer und für ui-tests npm.
 
@@ -841,7 +841,7 @@ wait_for_gateway_events() {
 # (S6) und Fehler beim Senden (S7) passieren im Browser: Dort misst kein curl,
 # deshalb prüfen sie die Tests in web-ui.
 ui_tests() {
-    title "Tests: npm test in web-ui (S4, S5, S6, S7)"
+    title "Tests: npm test in web-ui (S2, S4, S5, S6, S7)"
     if ! command -v npm >/dev/null 2>&1; then
         fail Tests "npm ist nicht installiert"
         return
@@ -880,6 +880,40 @@ ui_s1() {
         pass S1 "Oberfläche ausgeliefert, POST /messages ergibt 202, kein anderer Dienst mit Port"
     else
         fail S1 "Oberfläche ausgeliefert: $page_found; POST /messages: $code; andere Dienste mit Port:${other:- -}"
+    fi
+}
+
+# S2: der Verlauf. Wer einen Raum öffnet, bekommt über das gateway die
+# gespeicherten Nachrichten: die älteste zuerst, jede mit Absender und Zeit.
+# So holt sie auch die Oberfläche, mit GET /messages?roomId=…
+ui_s2() {
+    title "S2: Verlauf eines Raums über das gateway"
+    local room i body="" count=0 received="" expected="" with_sender with_time start
+    # Ein eigener Raum, damit keine fremde Nachricht mitgezählt wird.
+    room=$(new_uuid)
+    for i in 1 2 3; do
+        post_via_gateway "verlauf-$i" "$room" >/dev/null
+        expected="$expected verlauf-$i"
+    done
+    # Der batch-writer schreibt in Paketen. Warten, bis alle 3 gespeichert sind.
+    start="$SECONDS"
+    while [ $((SECONDS - start)) -lt 20 ]; do
+        body=$(curl --silent --max-time 5 "$GATEWAY_URL/messages?roomId=$room" || true)
+        count=$(printf '%s' "$body" | grep -o '"content":' | wc -l | tr -d ' ' || true)
+        if [ "$count" -ge 3 ]; then
+            break
+        fi
+        sleep 1
+    done
+    for i in $(printf '%s' "$body" | grep -o '"content":"[^"]*"' | sed 's/"content":"\(.*\)"/\1/'); do
+        received="$received $i"
+    done
+    with_sender=$(printf '%s' "$body" | grep -o '"senderName":"Szenario-Skript"' | wc -l | tr -d ' ' || true)
+    with_time=$(printf '%s' "$body" | grep -o '"sentAt":"' | wc -l | tr -d ' ' || true)
+    if [ "$count" -eq 3 ] && [ "$received" = "$expected" ] && [ "$with_sender" -eq 3 ] && [ "$with_time" -eq 3 ]; then
+        pass S2 "3 Nachrichten im Verlauf, älteste zuerst, jede mit Absender und Zeit"
+    else
+        fail S2 "erwartet:$expected; bekommen ($count):${received:- -}; mit Absender: $with_sender; mit Zeit: $with_time"
     fi
 }
 
@@ -1019,17 +1053,18 @@ main() {
             load_env
             ui_tests
             ui_s1
+            ui_s2
             ui_stream
             ui_s5
             ui_s7
             ;;
-        ui-tests | ui-s1 | ui-stream | ui-s5 | ui-s7)
+        ui-tests | ui-s1 | ui-s2 | ui-stream | ui-s5 | ui-s7)
             load_env
             # Aus ui-s1 wird der Funktionsname ui_s1.
             "${command//-/_}"
             ;;
         *)
-            echo "Aufruf: scripts/scenarios.sh all | fresh | s1 ... s8 | live | live-s3 ... live-s8 | ui | ui-tests | ui-s1 | ui-stream | ui-s5 | ui-s7"
+            echo "Aufruf: scripts/scenarios.sh all | fresh | s1 ... s8 | live | live-s3 ... live-s8 | ui | ui-tests | ui-s1 | ui-s2 | ui-stream | ui-s5 | ui-s7"
             exit 2
             ;;
     esac
