@@ -32,6 +32,23 @@ export function addMessage(messages: ChatMessage[], newMessage: ChatMessage): Ch
 }
 
 /**
+ * Setzt den Verlauf vor die Nachrichten, die schon aus dem Stream da sind (S2).
+ *
+ * Der Stream ist offen, bevor der Verlauf geladen ist. Eine Nachricht kann
+ * deshalb in beiden stehen. addMessage lässt sie nur einmal durch.
+ *
+ * @param messages was die Seite im Moment zeigt, also Nachrichten aus dem Stream
+ * @param history  der Verlauf vom Server, die älteste Nachricht zuerst
+ */
+export function addHistory(messages: ChatMessage[], history: ChatMessage[]): ChatMessage[] {
+    let result = history;
+    for (const message of messages) {
+        result = addMessage(result, message);
+    }
+    return result;
+}
+
+/**
  * Darf dieser Text gesendet werden? Einen leeren Text oder nur Leerzeichen
  * lehnt der Server mit 400 ab, also schicken wir ihn gar nicht erst.
  */

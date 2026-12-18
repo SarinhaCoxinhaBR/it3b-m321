@@ -1,3 +1,5 @@
+import type { ChatMessage } from "./messages";
+
 /** Alles, was der chat-service für eine neue Nachricht verlangt. */
 export type OutgoingMessage = {
     roomId: string;
@@ -28,5 +30,29 @@ export async function sendMessage(message: OutgoingMessage): Promise<boolean> {
     } catch {
         // fetch wirft nur, wenn gar keine Antwort kam, zum Beispiel ohne Netz.
         return false;
+    }
+}
+
+/**
+ * Holt den Verlauf eines Raums: die letzten 50 Nachrichten, die älteste zuerst (S2).
+ *
+ * Wie beim Senden geht die Anfrage ohne Hostnamen an das Gateway. Der
+ * chat-service liest die Nachrichten aus der Datenbank.
+ *
+ * @returns die Nachrichten, oder null, wenn der Verlauf nicht geladen werden
+ *          konnte: 503 ohne Datenbank, 502 ohne chat-service, oder gar keine Antwort.
+ */
+export async function loadHistory(roomId: string): Promise<ChatMessage[] | null> {
+    const url = "/messages?roomId=" + roomId;
+    try {
+        const response = await fetch(url);
+        if (response.status !== 200) {
+            return null;
+        }
+        const messages: ChatMessage[] = await response.json();
+        return messages;
+    } catch {
+        // fetch wirft nur, wenn gar keine Antwort kam, zum Beispiel ohne Netz.
+        return null;
     }
 }

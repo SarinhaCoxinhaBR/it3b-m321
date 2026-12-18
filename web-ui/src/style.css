@@ -244,6 +244,11 @@ input[type="text"] {
     color: var(--muted);
 }
 
+/* Die Meldung zum Verlauf steht über der Liste und braucht denselben Rand. */
+.history-hint {
+    margin: 8px 20px 0;
+}
+
 .error {
     color: var(--error);
 }

@@ -75,3 +75,15 @@ test("marks the own messages", () => {
     expect(ownItem?.className).toBe("message own");
     expect(otherItem?.className).toBe("message");
 });
+
+/** S2: Bei jeder Nachricht steht die Uhrzeit, zu der sie gesendet wurde. */
+test("shows the time of every message as hours and minutes", () => {
+    const messages = [messageWith("1", "zoe", "Zoë", "Grüezi")];
+
+    const page = render(<MessageList messages={messages} ownSenderId="me" />);
+
+    // Welche Stunde dasteht, hängt von der Zeitzone des Computers ab.
+    // Geprüft wird deshalb die Form: zwei Ziffern, Doppelpunkt, zwei Ziffern.
+    const time = page.container.querySelector(".time");
+    expect(time?.textContent).toMatch(/^\d{2}:\d{2}$/);
+});
