@@ -2,15 +2,16 @@
 
 **Relay, die Chat-App aus Modul M321 · Klasse IT3b · Bewertung 3**
 
-**Ziel:** Die Chat-App läuft im Browser unter `http://localhost:8080`. Man wählt einen Raum, sieht
-dessen Verlauf, schreibt eine Nachricht, und sie erscheint sofort in jedem Fenster, das denselben
-Raum offen hat. Das Gateway ist der einzige Dienst mit einem Port nach aussen.
+**Ziel:** Die Chat-App läuft im Browser unter `http://localhost:8080`. Man wählt einen Raum, schreibt
+eine Nachricht, und sie erscheint sofort in jedem Fenster, das denselben Raum offen hat. Das
+Gateway ist der einzige Dienst mit einem Port nach aussen.
 
 **Architektur:** `Browser → gateway → chat-service`. Das `gateway` (nginx) liefert die fertigen
-Dateien der Oberfläche aus und leitet `POST /messages`, `GET /messages` und `GET /stream`
-unverändert an den `chat-service` weiter. Die Oberfläche (`web-ui`) öffnet pro Raum einen Stream mit
-`EventSource`, holt den Verlauf des Raums, sammelt die Nachrichten ohne Doppelte und zeigt sie an.
-Den Verlauf liest der `chat-service` aus PostgreSQL (seit dem Nachtrag vom 18.12.2026).
+Dateien der Oberfläche aus und leitet `POST /messages` und `GET /stream` unverändert an den
+`chat-service` weiter. Die Oberfläche (`web-ui`) öffnet pro Raum einen Stream mit `EventSource`,
+sammelt die Nachrichten ohne Doppelte und zeigt sie an.
+
+Seit dem 18.12.2026 gehört der Verlauf dazu, siehe «Nachtrag» und «Umplanung» weiter unten.
 
 **Tech-Stack:** nginx 1.28, React 19, TypeScript 7, Vite 8, Vitest 5, Testing Library, Node 24
 (nur zum Bauen und Testen), Docker Compose.
@@ -70,7 +71,7 @@ in den Schritten 10 bis 13 nachgebaut, sie stehen unten im Abschnitt «Nachtrag�
 | Doppelte | `addMessage` vergleicht die IDs | Die ID vergibt der Server, sie ist für jede Nachricht eindeutig |
 | Raumwechsel | `ChatRoom` bekommt den Raum als `key`. Das Aufräumen des Effekts schliesst den Stream | React wirft das alte Bauteil samt Liste weg. Es kann keine Nachricht des alten Raums mehr ankommen |
 | Fehler beim Senden | Eine Meldung für alle Fälle, der Text bleibt im Feld | Für die Person zählt nur: gesendet oder nicht |
-| chat-service | Am 16.12.2026 kein Code geändert. Seit dem 18.12.2026 liest er den Verlauf (Nachtrag) | Für Senden und Stream reicht die Schnittstelle aus Bewertung 2. Der Verlauf braucht einen neuen Endpunkt |
+| chat-service | Kein Code geändert | Die Schnittstelle aus Bewertung 2 reicht aus |
 | Kommentare | Deutsch, Code auf Englisch | So verlangt es `CLAUDE.md`. Bei Bewertung 2 waren die Kommentare im neuen Code englisch |
 
 ## Globale Vorgaben
@@ -89,7 +90,7 @@ in den Schritten 10 bis 13 nachgebaut, sie stehen unten im Abschnitt «Nachtrag�
 | Bewusst nicht in diesem Plan | Warum |
 |---|---|
 | Keycloak-Login | Im `README.md` als «folgt». Ohne Auftrag ist offen, ob es zu Bewertung 3 gehört |
-| Älterer Verlauf als die letzten 50 Nachrichten | Der Verlauf kam am 18.12.2026 dazu (Nachtrag). Er zeigt die letzten 50 Nachrichten, weiter zurück blättern kann man nicht |
+| Verlauf beim Öffnen eines Raums | Der chat-service hat keinen Endpunkt dafür. Man sieht Nachrichten ab dem Moment, in dem der Raum offen ist |
 | Räume anlegen, Mitglieder, Zugriffsrechte | Wie bei Bewertung 2: Wer die Raum-ID kennt, hört mit |
 | JavaFX-Client | In `PLANUNG.md` als Kür |
 | Entwicklungsserver von Vite (`npm run dev`) | Gestartet wird über `docker compose`. Ein zweiter Weg bräuchte eine eigene Proxy-Einstellung |
@@ -100,7 +101,7 @@ in den Schritten 10 bis 13 nachgebaut, sie stehen unten im Abschnitt «Nachtrag�
 .dockerignore                         # **/dist kommt nicht in den Build-Kontext
 docker-compose.yml                    # Dienst gateway, der einzige ports:-Eintrag
 README.md                             # Stand, Befehle, Dokumente
-scripts/scenarios.sh                  # S2 angepasst, neu: ui, ui-tests, ui-s1, ui-s2, ui-stream, ui-s5, ui-s7
+scripts/scenarios.sh                  # S2 angepasst, neu: ui, ui-tests, ui-s1, ui-stream, ui-s5, ui-s7
 gateway/
 ├── Dockerfile                        # Stufe 1 baut web-ui mit Node, Stufe 2 liefert mit nginx aus
 └── nginx.conf                        # Oberfläche, /messages, /stream ohne Puffer
@@ -112,26 +113,18 @@ web-ui/
 └── src/
     ├── main.tsx                      # setzt App in die Seite
     ├── App.tsx                       # Name, Raumwahl, gibt ChatRoom den Raum als key
-    ├── ChatRoom.tsx                  # holt den Verlauf (S2), hält den Stream offen, sammelt die Nachrichten
+    ├── ChatRoom.tsx                  # hält den Stream offen, sammelt die Nachrichten
     ├── RoomList.tsx                  # die Knöpfe der Räume
     ├── MessageList.tsx               # zeigt die Nachrichten als Text (S6)
     ├── MessageInput.tsx              # Eingabefeld und Senden (S7)
     ├── liveConnection.ts             # EventSource öffnen, schliessen, neu verbinden (S4, S5)
-    ├── chatApi.ts                    # POST /messages (S1), GET /messages für den Verlauf (S2)
-    ├── messages.ts                   # Typ ChatMessage, addMessage ohne Doppelte, addHistory, canSend
+    ├── chatApi.ts                    # POST /messages (S1)
+    ├── messages.ts                   # Typ ChatMessage, addMessage ohne Doppelte, canSend
     ├── rooms.ts                      # die drei Räume mit ihren UUIDs
     ├── sender.ts                     # senderId und Name im sessionStorage
     ├── style.css                     # Aussehen
     ├── testing/FakeEventSource.ts    # Attrappe für die Tests
-    └── *.test.ts, *.test.tsx         # 39 Tests am 16.12.2026, 53 seit dem Nachtrag
-chat-service/                         # nur im Nachtrag vom 18.12.2026 (Schritt 10)
-├── pom.xml                           # JDBC und der Treiber für PostgreSQL
-└── src/main/
-    ├── resources/application.yml     # Adresse der Datenbank, Timeout 3 s
-    └── java/…/chatservice/
-        ├── repository/MessageHistoryRepository.java  # das SELECT für den Verlauf
-        ├── controller/MessageController.java         # GET /messages
-        └── controller/MessageExceptionHandler.java   # Datenbank weg ergibt 503
+    └── *.test.ts, *.test.tsx         # 39 Tests
 ```
 
 ## Reihenfolge und Commits
@@ -152,6 +145,10 @@ chat-service/                         # nur im Nachtrag vom 18.12.2026 (Schritt 
 | 11 | `feat: Oberfläche zeigt beim Öffnen eines Raums den Verlauf` | Benutzt den Endpunkt aus Schritt 10 |
 | 12 | `test: Szenario-Skript prüft den Verlauf über das Gateway` | Misst S2 am laufenden Stack von aussen |
 | 13 | `docs: Verlauf in Spezifikation, Plan und README nachführen` | Zum Schluss, wenn feststeht, was gebaut ist |
+| 14 | `docs: Umplanung nach dem Abgleich mit dem Auftrag` | Der Auftrag lag erst am 18.12.2026 vor. Dieser Eintrag wird gepusht, bevor Schritt 15 beginnt |
+| 15 | `fix: Oberfläche holt nach einer Neuverbindung den Verlauf nach` | S5 und S7 scheitern daran. Zuerst der Code, dann beschreibt die Spezifikation das fertige Verhalten |
+| 16 | `docs: Spezifikation an den Auftrag angleichen` | Schreibt die Lernende. Kommt nach Schritt 15, damit S5 so drinsteht, wie es gebaut ist |
+| 17 | `docs: Stand der Prüfung vor der Abgabe` | Zum Schluss: die acht Szenarien noch einmal auf einem frischen Klon |
 
 ---
 
@@ -602,6 +599,145 @@ KI hat mir die zwei Fälle S2 und S3 und diese Liste gezeigt, bevor sie committe
 
 ---
 
+## Umplanung vom 18.12.2026: Abgleich mit dem Auftrag
+
+**Änderungsgrund:** Den schriftlichen Auftrag «Bewertung 3: Chat-Oberfläche» (Ausgabe 11.12.2026)
+hatte die KI bis zum Vormittag des 18.12.2026 nicht. An diesem Tag habe ich ihn in die Sitzung
+eingefügt. Die KI hat darauf den Stand von GitHub (`70552de`) in einem frischen Klon gestartet, nur
+mit Docker, und die acht Szenarien des Auftrags in Chrome mit drei Fenstern durchgespielt.
+
+### Ergebnis der Messung am Stand `70552de`
+
+19 von 21 Prüfungen bestanden. S1, S2, S3, S4 und S6 bestehen ganz. Zwei Prüfungen scheitern:
+
+| Szenario | Was scheitert | Ursache |
+|---|---|---|
+| S5 | Die zwei Nachrichten, die das andere Fenster sendet, sobald es wieder senden kann, fehlen danach in allen drei Fenstern | Nach `docker compose restart chat-service` nimmt der chat-service schon wieder Nachrichten an, bevor die Fenster ihren Stream neu geöffnet haben. Der Puffer für `Last-Event-ID` liegt im Speicher und ist nach dem Neustart leer. Die Nachrichten stehen in der Datenbank, aber die Oberfläche holt den Verlauf nur beim Öffnen eines Raums |
+| S7 | Die Fehlermeldung kommt, und der Text bleibt. Nach dem Start wird die Nachricht angenommen, erscheint aber in keinem Fenster | Dieselbe Ursache |
+
+S8 hat die KI am Quelltext geprüft: über jeder der 43 Funktionen, Klassen und Methoden in
+`web-ui/src` und über jedem der 53 Tests steht ein Kommentar, das `README.md` sagt, wie man startet,
+und `.env` und `node_modules` sind nicht im Repo.
+
+### Was gemessen am Auftrag sonst fehlt
+
+- **Spezifikation:** die Skizze des Bildschirms, der Satz zu den Extras («ausdrücklich keine»), die
+  Fälle S4, S5, S6 und S7 so, wie der Auftrag sie beschreibt, der Fall S8, die Begründung für die
+  Änderung am Backend (Verlauf) und der Aufruf `GET /stream` im Vertrag. Der Auftrag sagt: «Du
+  schreibst sie selbst. Die KI darf gegenlesen, nicht verfassen.» Die Sätze, die am 18.12.2026 von
+  der KI stammen (Liste in Schritt 13), ersetze ich in Schritt 16 durch eigene.
+- **Tests:** Es fehlt ein Test, der ausdrücklich zeigt, dass eine Nachricht nach einer
+  Neuverbindung nicht doppelt erscheint. Bisher gab es nur den Test, dass dieselbe Nachricht am
+  selben Stream nicht doppelt erscheint.
+
+### Wo der Ablauf vom Auftrag abweicht
+
+Der Auftrag verlangt: «Der Plan liegt committet und gepusht auf GitHub, bevor der erste Schritt
+beginnt. Umplanen nur als eigener Eintrag mit Änderungsgrund, der alte Text bleibt stehen.» Das
+war nicht überall so, und es lässt sich nicht nachträglich richtigstellen:
+
+- Am 16.12.2026 war der Plan der erste Commit, vor den Schritten 1 bis 8. Gepusht wurde er aber
+  zusammen mit ihnen, nach dem Bau.
+- Beim Nachtrag vom 18.12.2026 hat die KI die Schritte 10 bis 12 gebaut und committet, bevor der
+  Eintrag dazu im Plan committet war. Er kam erst mit Schritt 13.
+- Im Nachtrag hat die KI alten Text des Plans überschrieben: Ziel, Architektur, eine Zeile der
+  Abgrenzung, eine Entscheidung, die Dateistruktur und die offenen Punkte. Mit dieser Umplanung
+  steht der alte Text wieder da. Was sich daran geändert hat, steht in der Tabelle unten.
+
+Ab hier gilt die Reihenfolge des Auftrags: Dieser Eintrag wird committet und gepusht, bevor
+Schritt 15 beginnt.
+
+### Was am alten Text nicht mehr gilt
+
+| Stelle im Plan | Alter Text | Gilt seit dem 18.12.2026 |
+|---|---|---|
+| Ziel und Architektur | Raum wählen, schreiben, live sehen. Das Gateway leitet `POST /messages` und `GET /stream` weiter | Dazu kommt der Verlauf: `GET /messages?roomId=…`, der chat-service liest ihn aus PostgreSQL (Schritt 10 und 11) |
+| Abgrenzung | «Verlauf beim Öffnen eines Raums» ist nicht Teil des Plans | Der Verlauf ist gebaut. Abgegrenzt bleibt: älterer Verlauf als die letzten 50 Nachrichten |
+| Entscheidungen der KI | chat-service: «Kein Code geändert» | Seit Schritt 10 liest der chat-service den Verlauf. Für Senden und Stream bleibt die Schnittstelle aus Bewertung 2 |
+| Dateistruktur | 39 Tests, keine Datei im `chat-service` | Neu: `ui-s2` im Skript, `loadHistory` in `chatApi.ts`, `addHistory` in `messages.ts`, im chat-service `MessageHistoryRepository.java`, `GET /messages` in `MessageController.java`, `503` für die Datenbank in `MessageExceptionHandler.java`, JDBC in `pom.xml` und `application.yml`. 53 Tests in `web-ui` |
+| Offene Punkte | «S2 und S3 sind unbekannt» | Erledigt: Der Auftrag liegt vor, alle acht Szenarien sind bekannt |
+| Offene Punkte | «Lücke nach einem Fehler … lässt sich nicht schliessen» | Wird in Schritt 15 geschlossen |
+
+### Offene Punkte (Stand 18.12.2026)
+
+- **Extras:** keine gebaut. Der Auftrag gibt dafür keine Punkte, verlangt aber den Satz dazu in der
+  Spezifikation.
+- **Verlauf nur 50 Nachrichten:** Weiter zurück blättern kann man nicht.
+- **Gleiche Sendezeit:** Haben zwei Nachrichten exakt dieselbe `sent_at`, legt die Abfrage ihre
+  Reihenfolge im Verlauf nicht fest.
+- **Kein Login**, **hängender chat-service** und **nginx als root**: wie am 16.12.2026, siehe unten.
+
+---
+
+## Schritt 15: Verlauf nach einer Neuverbindung nachholen
+
+**Ziel:** Nach jeder Neuverbindung stehen alle Nachrichten in der Seite, auch die, die gesendet
+wurden, bevor der Stream wieder offen war. Keine steht doppelt da.
+
+**Warum an dieser Stelle:** S5 und S7 scheitern daran. Die Spezifikation beschreibt danach das
+fertige Verhalten.
+
+**Auftrag an die KI:**
+> Jedes Mal, wenn der Stream «verbunden» meldet, holt `ChatRoom` den Verlauf eine Sekunde später
+> noch einmal. `addHistory` führt den Verlauf und die angezeigten Nachrichten zusammen: jede ID ein
+> Mal, sortiert nach `sentAt`. Tests: Eine Nachricht aus der Lücke erscheint nach der
+> Neuverbindung. Eine Nachricht, die nach der Neuverbindung noch einmal kommt, steht ein Mal da.
+> Die Reihenfolge stimmt auch dann, wenn der Verlauf Nachrichten enthält, die zeitlich zwischen den
+> angezeigten liegen.
+
+**Test:**
+```bash
+cd web-ui && npm test
+```
+Danach die acht Szenarien des Auftrags in Chrome, auf einem frisch gebauten Stack.
+
+**Fragen vor dem Commit:**
+1. `web-ui/src/ChatRoom.tsx`: Warum wartet die Seite nach «verbunden» eine Sekunde, bevor sie den
+   Verlauf nachlädt?
+2. `web-ui/src/messages.ts`, `addHistory`: Warum werden die Nachrichten nach `sentAt` sortiert, statt
+   den Verlauf einfach vorne anzuhängen?
+3. S5: Warum hilft `Last-Event-ID` nach `docker compose restart chat-service` nicht?
+
+**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+
+---
+
+## Schritt 16: Spezifikation an den Auftrag angleichen
+
+**Ziel:** Die Spezifikation enthält alles, was der Auftrag in Abschnitt 04 verlangt, in meinen
+Worten.
+
+**Warum an dieser Stelle:** Nach Schritt 15, damit S5 so beschrieben ist, wie es gebaut ist.
+
+**Auftrag an die KI:**
+> Stelle mir Fragen zu dem, was in der Spezifikation fehlt: Extras, die Fälle S4 bis S8 nach dem
+> Auftrag, die Begründung für den Verlauf im Backend, der Aufruf `GET /stream`. Trage meine
+> Antworten ein. Schreibe keinen Satz selbst. Die Skizze des Bildschirms zeichne ich.
+
+**Test:** Jeder Punkt aus Abschnitt 04 des Auftrags («Spezifikation») steht in
+`docs/spec-chat-oberflaeche.md`.
+
+**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+
+---
+
+## Schritt 17: Stand der Prüfung vor der Abgabe
+
+**Ziel:** Der Stand, auf den der Tag `bewertung-3` kommt, besteht die acht Szenarien.
+
+**Warum an dieser Stelle:** Zum Schluss. Was nach dem Tag kommt, zählt nicht mehr.
+
+**Auftrag an die KI:**
+> Klone den Stand von GitHub frisch, starte ihn nur mit Docker und spiele S1 bis S7 in Chrome
+> durch. Prüfe S8 am Quelltext. Trage das Ergebnis im Plan ein.
+
+**Test:** Frischer Klon, `cp .env.example .env`, `docker compose up -d --build`, dann die acht
+Szenarien.
+
+**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+
+---
+
 ## Stand der Prüfung (18.12.2026, durch die KI, mit dem Verlauf)
 
 | Prüfung | Ergebnis |
@@ -628,19 +764,14 @@ Die Prüfung mit zwei Fenstern vom 16.12.2026 (20 Prüfungen) wurde am 18.12.202
 | Gegenprobe ohne `proxy_buffering off` | Nach 4 s kommt nichts am Stream an, mit der Zeile sofort |
 | Zwei Fenster in Chrome, automatisch bedient | 20 von 20 Prüfungen: Normalfall, S1, S4, S5 (Gateway und chat-service neu gestartet), S6, S7 |
 
-## Offene Punkte
+## Offene Punkte (Stand 16.12.2026)
 
-- **Der schriftliche Auftrag fehlt weiterhin.** S2 und S3 kamen am 18.12.2026 dazu, siehe
-  Nachtrag. Ob es weitere Fälle oder Extras gibt, ist offen.
+Der Stand vom 18.12.2026 steht in der «Umplanung» weiter oben.
+
+- **S2 und S3 sind unbekannt.** Sobald der Auftrag vorliegt: vergleichen und nachbauen.
 - **Lücke nach einem Fehler:** Gibt der Browser auf (502 oder 410), beginnt der neue Stream ohne
-  ID. Nachrichten aus der Zeit dazwischen fehlen. Seit dem Nachtrag holt ein Neuladen der Seite sie
-  aus dem Verlauf. Von selbst lädt die Oberfläche den Verlauf nach einer Neuverbindung nicht nach.
-- **Kleine Lücke beim Öffnen eines Raums:** Eine Nachricht aus den rund 200 ms vor dem Öffnen kann
-  fehlen. Sie ist noch nicht gespeichert, und der Stream war noch nicht offen. Nach dem Neuladen
-  ist sie da.
-- **Verlauf nur 50 Nachrichten:** Weiter zurück blättern kann man nicht.
-- **Gleiche Sendezeit:** Haben zwei Nachrichten exakt dieselbe `sent_at`, legt die Abfrage ihre
-  Reihenfolge im Verlauf nicht fest.
+  ID. Nachrichten aus der Zeit dazwischen fehlen. Ohne Endpunkt für den Verlauf lässt sich das
+  nicht schliessen.
 - **Kein Login:** Jede Person wählt ihren Namen frei, auch einen, den schon jemand benutzt.
 - **Hängender chat-service:** Nimmt er die Verbindung an, antwortet aber nicht, wartet das
   Gateway bis zu 60 s (`proxy_read_timeout`).
