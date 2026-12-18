@@ -152,6 +152,8 @@ web-ui/
 | 18 | `feat: Oberfläche in Violett, mit hellem und dunklem Modus` | Mein Wunsch vom 18.12.2026, siehe zweite Umplanung. Kommt nach Schritt 15 und vor Schritt 16 und 17, damit Skizze und Schlussprüfung den endgültigen Stand zeigen |
 | 19 | `feat: Räume ins Archiv legen und zurückholen (Extra)` | Extra, eigene Idee. Zuletzt, nach den acht Szenarien, und nur nach Absprache mit der Lehrperson. Wird es nicht gebaut, steht das hier im Plan |
 | 20 | `docs: Skizze der Chat-Oberfläche` | Dritte Umplanung: ein Bild statt einer Handzeichnung. Auf meinen Wunsch sofort, vor Schritt 15 und 18 |
+| 21 | `docs: Kommentare über den Ereignis-Funktionen der Live-Verbindung` | Vierte Umplanung, Fund der Schlussprüfung zu S8. Nach Schritt 15 und 18, die den Code noch ändern, und vor Schritt 17 |
+| 22 | `docs: README sagt, dass zum Starten Docker reicht` | Vierte Umplanung, Fund der Schlussprüfung. Vor Schritt 17, weil die Schlussprüfung den frischen Klon nach dem README startet |
 
 ---
 
@@ -850,6 +852,89 @@ sind nicht geplant.
 
 **Reihenfolge:** Das Bild wird auf meinen Wunsch sofort committet und gepusht, vor den Schritten 15
 und 18. Die warten noch auf meine Antworten zu den Fragen der KI.
+
+---
+
+## Umplanung vom 18.12.2026 (4): Funde der Schlussprüfung
+
+**Änderungsgrund:** Am Nachmittag des 18.12.2026 hat die KI auf meinen Auftrag den Stand zwei Mal
+gegen den Auftrag geprüft: einmal selbst und einmal durch einen zweiten, unabhängigen KI-Lauf, der
+nur den Auftrag und das Repo bekam. Am Code der Schritte 15 und 18 fand der zweite Lauf keinen
+Fehler. Er fand zwei Stellen, die zu keinem geplanten Schritt gehören:
+
+| Fund | Wo | Warum es zählt |
+|---|---|---|
+| Zwei Ereignis-Funktionen ohne eigenen Kommentar | `web-ui/src/liveConnection.ts`, `newSource.onopen` und `newSource.onerror` | S8 verlangt einen Kommentar über jeder Funktion. Die Funktion `connect` darum herum ist kommentiert, die zwei darin nicht |
+| Das `README.md` nennt Java 21 und Maven als Voraussetzung | Abschnitt «Für Lernende: so startest du» | Die Lehrperson startet nur mit Docker. Dass das reicht, steht nirgends |
+
+Die Lücken der Spezifikation, die er ausserdem fand, gehören zu Schritt 16.
+
+**Meine Aufträge an die KI dazu (Wortlaut):**
+> und kontrolliere zwei mal ob hand in 1,2,3,4 alle anforderungen erfüllt sind und sei genau dabei
+
+> mache
+
+Zum zweiten Auftrag habe ich die Liste der Funde eingefügt, die mir die KI vorher gezeigt hatte.
+
+**Reihenfolge:** Schritt 21 und 22 kommen nach Schritt 15 und 18 und vor Schritt 16 und 17. Dieser
+Eintrag wird committet und gepusht, bevor Schritt 21 beginnt. Die Commits der Umplanungen 2 und 4
+sind reine Planeinträge und haben in der Tabelle oben keine eigene Nummer.
+
+---
+
+## Schritt 21: Kommentare über den Ereignis-Funktionen (S8)
+
+**Ziel:** Über jeder Funktion in `web-ui/src` steht ein Kommentar, auch über `newSource.onopen` und
+`newSource.onerror` in `liveConnection.ts`.
+
+**Warum an dieser Stelle:** Nach Schritt 15 und 18, die den Code noch ändern. Vor Schritt 17, damit
+die Schlussprüfung S8 am endgültigen Stand misst.
+
+**Auftrag an die KI:** Wortlaut oben. Daraus abgeleitet:
+> Setze in `web-ui/src/liveConnection.ts` je einen Kommentar über `newSource.onopen` und
+> `newSource.onerror`. Er sagt, wann der Browser die Funktion aufruft und warum es sie gibt. Am
+> Verhalten ändert sich nichts.
+
+**Test:**
+```bash
+cd web-ui && npm test
+```
+Dazu die Suche der KI nach Funktionen ohne Kommentar: null Treffer, auch bei den Ereignis-Funktionen.
+
+**Fragen vor dem Commit:**
+1. `web-ui/src/liveConnection.ts`, `newSource.onopen`: Wann ruft der Browser diese Funktion auf, und
+   was steht danach neben dem Namen des Raums?
+2. `newSource.onerror`: In welchem Fall öffnet unser Code selbst einen neuen Stream, und in welchem
+   überlässt er das dem Browser?
+
+**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+
+---
+
+## Schritt 22: README, Starten nur mit Docker
+
+**Ziel:** Das `README.md` sagt in einem kurzen Abschnitt, wie man die Chat-App startet: `.env` aus
+`.env.example`, ein Befehl, die Adresse. Dort steht auch, dass dafür Docker allein reicht und dass
+Java, Maven und Node nur für die Tests nötig sind.
+
+**Warum an dieser Stelle:** Vor Schritt 17. Die Schlussprüfung startet den frischen Klon genau so,
+wie es im `README.md` steht.
+
+**Auftrag an die KI:** Wortlaut oben. Daraus abgeleitet:
+> Ergänze im `README.md` einen Abschnitt «Chat-App starten»: `cp .env.example .env`,
+> `docker compose up -d --build`, dann `http://localhost:8080`. Schreib dazu, dass ausser Docker
+> nichts installiert sein muss, und wofür Java 21, Maven und Node gebraucht werden. Die Zeile der
+> Lehrperson mit den Voraussetzungen bleibt stehen.
+
+**Test:** Frischer Klon, nur die Befehle aus dem neuen Abschnitt, danach `http://localhost:8080`
+im Browser.
+
+**Fragen vor dem Commit:**
+1. Die Oberfläche wird mit Node und Vite gebaut. Warum muss auf dem Rechner der Lehrperson trotzdem
+   kein Node installiert sein?
+2. Wofür braucht man Java 21 und Maven, wenn die App auch ohne sie startet?
+
+**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
 
 ---
 
