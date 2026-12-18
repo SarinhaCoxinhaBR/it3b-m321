@@ -769,7 +769,15 @@ Abnahmekriterien mit Handgriff, Begründung der Änderung am Backend.
 **Test:** Frischer Klon, `cp .env.example .env`, `docker compose up -d --build`, dann die acht
 Szenarien.
 
-**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+**Geprüft und korrigiert:** Von der KI geprüft am 18.12.2026 um 18:30: frischer Klon von GitHub auf
+dem Commit `de3738c`, im Klon gab es weder `.env` noch `node_modules`. Gestartet nur mit
+`cp .env.example .env` und `docker compose up -d --build`, so wie es im neuen Abschnitt des
+`README.md` steht. Nur das `gateway` veröffentlicht einen Port (`127.0.0.1:8080`). In Chrome mit drei
+Fenstern S1 bis S7: 21 von 21 Prüfungen, zwei Mal. Heller und dunkler Modus: 8 von 8. S8 am
+Quelltext: `.env`, `node_modules` und `dist` sind nicht im Repo, in `docker-compose.yml` steht ein
+einziger `ports:`-Eintrag, über jeder Funktion, jedem Bauteil und jedem Test in `web-ui/src` steht
+ein Kommentar. Die Tabelle steht unten bei «Stand der Prüfung (18.12.2026, Schlussprüfung)». Zu
+diesem Schritt gibt es keinen neuen Code, darum keine Fragen der KI.
 
 ---
 
@@ -997,6 +1005,24 @@ Ausführen der Java-Tests (`mvn clean test`). Von der KI ergänzt: Auch `scripts
 `live` brauchen beides, weil sie `mvn clean test` als S1 starten.
 
 ---
+
+## Stand der Prüfung (18.12.2026, Schlussprüfung durch die KI)
+
+Gemessen am Nachmittag und Abend des 18.12.2026. Die Tabellen darunter sind älter und bleiben stehen.
+
+| Prüfung | Stand | Ergebnis |
+|---|---|---|
+| Frischer Klon von GitHub, nur Docker, Chrome mit drei Fenstern, S1 bis S7 | `de3738c` | 21 von 21 Prüfungen, zwei Mal |
+| Heller und dunkler Modus in Chrome (S3, S6, Kontrast, Wahl bleibt) | `de3738c` | 8 von 8 |
+| `npm test` in `web-ui` | `38cc7e8`, danach nur noch `README.md` und Plan geändert | 68 von 68 grün |
+| `npm run build` | `38cc7e8` | läuft durch, auch die Typprüfung |
+| `scripts/scenarios.sh ui` | Kopie des Arbeitsordners mit Schritt 15 und 18 | 6 von 6 `BESTANDEN`, zwei Mal |
+| `scripts/scenarios.sh live` (Bewertung 2, mit S6) | dieselbe Kopie | 8 von 8 `BESTANDEN`, zwei Mal |
+| `scripts/scenarios.sh all` (Bewertung 1) | dieselbe Kopie | 8 von 8 `BESTANDEN`, zwei Mal |
+| S8: Kommentar über jeder Funktion, jedem Bauteil, jedem Test | `38cc7e8` | 129 gefunden, 0 ohne, dazu 0 Ereignis-Funktionen ohne |
+| Gegenprobe am alten Stand des Tags `bewertung-3` (`3466b0d`), Chrome S1 bis S7 | `3466b0d` | 19 von 21, zwei Mal: S5 und S7 scheitern |
+
+In `web-ui` sind es jetzt 68 Tests. Die Zahl 53 weiter oben im Plan gilt für den Stand vom Morgen.
 
 ## Stand der Prüfung (18.12.2026, durch die KI, mit dem Verlauf)
 
