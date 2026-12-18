@@ -149,6 +149,8 @@ web-ui/
 | 15 | `fix: Oberfläche holt nach einer Neuverbindung den Verlauf nach` | S5 und S7 scheitern daran. Zuerst der Code, dann beschreibt die Spezifikation das fertige Verhalten |
 | 16 | `docs: Spezifikation an den Auftrag angleichen` | Schreibt die Lernende. Kommt nach Schritt 15, damit S5 so drinsteht, wie es gebaut ist |
 | 17 | `docs: Stand der Prüfung vor der Abgabe` | Zum Schluss: die acht Szenarien noch einmal auf einem frischen Klon |
+| 18 | `feat: Oberfläche in Violett, mit hellem und dunklem Modus` | Mein Wunsch vom 18.12.2026, siehe zweite Umplanung. Kommt nach Schritt 15 und vor Schritt 16 und 17, damit Skizze und Schlussprüfung den endgültigen Stand zeigen |
+| 19 | `feat: Räume ins Archiv legen und zurückholen (Extra)` | Extra, eigene Idee. Zuletzt, nach den acht Szenarien, und nur nach Absprache mit der Lehrperson. Wird es nicht gebaut, steht das hier im Plan |
 
 ---
 
@@ -733,6 +735,99 @@ Worten.
 
 **Test:** Frischer Klon, `cp .env.example .env`, `docker compose up -d --build`, dann die acht
 Szenarien.
+
+**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+
+---
+
+## Umplanung vom 18.12.2026 (2): Violett, heller und dunkler Modus, Archiv
+
+**Änderungsgrund:** Die KI hat mir am 18.12.2026 ein Bild der Oberfläche gezeigt. Der Aufbau gefällt
+mir, aber statt Grün möchte ich Violett, dazu einen hellen und einen dunklen Modus und ein Archiv
+für Räume. Die KI hat mir vier Beispielbilder gemacht (Variante A kräftig und B sanft, je hell und
+dunkel). Das Aussehen ist laut Auftrag frei wählbar. Das Archiv ist ein Extra der Art «Eigene Idee».
+
+**Meine Aufträge an die KI dazu (Wortlaut):**
+> i liked it but instead of green use violet
+
+> make it mor violet and a dark mode and light mode version, mache so das es auch ein
+> arquivierungs system hat und normalle chat mache paar beispiele
+
+> okay use them and push them on github
+
+**Entscheidungen der KI (noch zu prüfen):**
+
+| Thema | Entscheidung | Warum |
+|---|---|---|
+| Variante | A, kräftig: violette Seitenleiste, eigene Nachrichten voll violett | Ich habe «more violet» verlangt und keine der zwei Varianten genannt |
+| Heller und dunkler Modus | Ein Knopf oben schaltet um. Die Wahl liegt im `localStorage` | Sie soll beim nächsten Besuch noch gelten, auch in einem neuen Tab |
+| Archiv | Die Oberfläche merkt sich im `localStorage`, welche Räume im Archiv liegen. Nachrichten, chat-service und Datenbank ändern sich nicht | So ändert das Extra den Nachrichtenvertrag nicht und kann kein Szenario stören |
+
+**Reihenfolge:** Schritt 18 kommt nach Schritt 15 und vor den Schritten 16 und 17. So zeigen die
+Skizze in der Spezifikation und die Schlussprüfung den endgültigen Stand. Schritt 19 kommt zuletzt.
+Der Auftrag sagt: «Erst die acht Szenarien zum Laufen bringen, dann Extras», und zu einer eigenen
+Idee: «Vorher kurz mit mir absprechen.» Schritt 19 beginnt deshalb erst, wenn die Szenarien
+bestehen und ich mit der Lehrperson gesprochen habe.
+
+**Was am alten Text nicht mehr gilt:** Im Nachtrag steht, eigene Nachrichten seien «rechts und
+grün». Nach Schritt 18 sind sie rechts und violett.
+
+---
+
+## Schritt 18: Violett, heller und dunkler Modus
+
+**Ziel:** Die Oberfläche ist violett statt grün (Variante A). Ein Knopf oben schaltet zwischen
+hellem und dunklem Modus um, und die Wahl bleibt nach dem Neuladen.
+
+**Warum an dieser Stelle:** Nach Schritt 15, weil der Code dort noch in Arbeit ist. Vor Schritt 16
+und 17, damit Skizze und Schlussprüfung nicht noch einmal gemacht werden müssen.
+
+**Auftrag an die KI:** Wortlaut oben. Daraus abgeleitet:
+> Stelle `web-ui/src/style.css` auf Violett um, Variante A. Alle Farben stehen als Variablen an
+> einem Ort, einmal für hell und einmal für dunkel. Ein Knopf im Kopf der Seite schaltet um, die
+> Wahl liegt im `localStorage`. Tests: Am Anfang hell, der Knopf schaltet um, die Wahl bleibt.
+
+**Test:**
+```bash
+cd web-ui && npm test
+```
+Danach im Chrome, in beiden Modi: S3 (eigene und fremde Nachrichten auf einen Blick zu
+unterscheiden) und S6 (2000 Zeichen brechen um).
+
+**Fragen vor dem Commit:**
+1. `web-ui/src/style.css`: Warum stehen die Farben ein Mal als Variablen da und nicht an jeder
+   Stelle, die sie benutzt?
+2. `web-ui/src/theme.ts`: Warum liegt die Wahl im `localStorage` und der Name im `sessionStorage`?
+3. Woran erkennt jemand die eigene Nachricht, der Farben schlecht unterscheiden kann?
+
+**Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
+
+---
+
+## Schritt 19: Archiv für Räume (Extra)
+
+**Ziel:** Ein Raum lässt sich ins Archiv legen und zurückholen. Links stehen zwei Listen: «Chats»
+und «Archiv».
+
+**Warum an dieser Stelle:** Zuletzt. Ein Extra gibt keine Punkte und darf kein Szenario stören.
+
+**Voraussetzung:** Die acht Szenarien bestehen, das Extra ist mit der Lehrperson abgesprochen, und
+es steht in der Spezifikation, bevor die KI es baut.
+
+**Auftrag an die KI:** Wortlaut oben. Daraus abgeleitet:
+> Ein Knopf «Archivieren» im Kopf des Raums legt den offenen Raum ins Archiv, ein Knopf beim Raum
+> im Archiv holt ihn zurück. Die Liste der archivierten Räume liegt im `localStorage`. Ein Raum im
+> Archiv lässt sich weiterhin öffnen. Am Server ändert sich nichts.
+
+**Test:**
+```bash
+cd web-ui && npm test
+```
+Danach die acht Szenarien noch einmal.
+
+**Fragen vor dem Commit:**
+1. Sieht das andere Fenster, dass ich einen Raum archiviert habe? Warum?
+2. Landet etwas davon in der Datenbank?
 
 **Geprüft und korrigiert:** (wird nach dem Schritt nachgetragen)
 
