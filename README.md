@@ -55,12 +55,12 @@ docker compose exec rabbitmq rabbitmqctl list_queues name messages consumers
 
 | Baustein | Technologie | Aufgabe | Stand |
 |---|---|---|---|
-| chat-service | Spring Boot 3, Java 21 | Nimmt Nachrichten per `POST /messages` an, legt sie auf Queue und Fanout-Exchange. Stellt sie per `GET /stream?roomId=…` (Server-Sent Events) sofort allen Clients des Raums zu, über eine eigene Queue pro Instanz, mit Nachholen per `Last-Event-ID` | vorhanden |
+| chat-service | Spring Boot 3, Java 21 | Nimmt Nachrichten per `POST /messages` an, legt sie auf Queue und Fanout-Exchange. Stellt sie per `GET /stream?roomId=…` (Server-Sent Events) sofort allen Clients des Raums zu, über eine eigene Queue pro Instanz, mit Nachholen per `Last-Event-ID`. Liest für `GET /messages?roomId=…` den Verlauf eines Raums aus der Datenbank, die letzten 50 Nachrichten | vorhanden |
 | rabbitmq | RabbitMQ 3.13 | Message Queue zwischen den Services | vorhanden |
 | batch-writer | Spring Boot 3, Java 21 | Einziger Schreiber in die Datenbank: liest `chat.persist`, schreibt gebündelt (500 Nachrichten oder 200 ms) in einer Transaktion. Fehlt die Datenbank, nach 5 Versuchen zurück in die Queue | vorhanden |
 | postgres | PostgreSQL 16 | Speichert den Chat-Verlauf in der Tabelle `message` | vorhanden |
-| gateway | nginx 1.28 | Einziger Dienst mit einem Port nach aussen (`8080`). Liefert die Chat-Oberfläche aus und leitet `POST /messages` und `GET /stream` an den chat-service weiter, den Stream ohne Puffer | vorhanden |
-| web-ui | React 19, TypeScript, Vite | Die Chat-Oberfläche im Browser: Raum wählen, Nachricht senden, Nachrichten live anzeigen. Wird im Image des Gateways gebaut | vorhanden |
+| gateway | nginx 1.28 | Einziger Dienst mit einem Port nach aussen (`8080`). Liefert die Chat-Oberfläche aus und leitet `POST /messages`, `GET /messages` und `GET /stream` an den chat-service weiter, den Stream ohne Puffer | vorhanden |
+| web-ui | React 19, TypeScript, Vite | Die Chat-Oberfläche im Browser: Raum wählen, Verlauf des Raums sehen, Nachricht senden, Nachrichten live anzeigen. Wird im Image des Gateways gebaut | vorhanden |
 | keycloak | Keycloak | Login (OIDC) | folgt |
 
 Alles unterhalb des Gateways läuft in einem internen Docker-Netzwerk und ist von aussen nicht
