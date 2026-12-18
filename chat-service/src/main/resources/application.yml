@@ -11,6 +11,21 @@ spring:
     # Ist der Broker weg, scheitert ein Verbindungsversuch nach 3 s statt nach
     # 60 s. So bekommt der Absender schnell sein 503 und hängt nicht.
     connection-timeout: 3s
+  datasource:
+    # Nur zum Lesen des Verlaufs (GET /messages). Im Docker-Netz heisst die
+    # Datenbank "postgres". Beim Start ausserhalb von Docker greifen die
+    # Vorgabewerte.
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:chat}
+    username: ${POSTGRES_USER:chat}
+    password: ${POSTGRES_PASSWORD:chat}
+    hikari:
+      # Der Verlauf ist eine einzige kurze Abfrage, mehr Verbindungen braucht es nicht.
+      maximum-pool-size: 3
+      # Ist die Datenbank weg, scheitert die Abfrage nach 3 s statt nach 30 s.
+      # So bekommt die Oberfläche schnell ihr 503.
+      connection-timeout: 3000
+      # Muss kleiner sein als connection-timeout, sonst warnt der Pool beim Start.
+      validation-timeout: 2000
 
 server:
   port: 8080

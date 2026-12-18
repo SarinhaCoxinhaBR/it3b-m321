@@ -39,6 +39,13 @@ services:
       RABBITMQ_USER: ${RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       CHAT_SERVICE_REPLAY_BUFFER_SIZE: ${CHAT_SERVICE_REPLAY_BUFFER_SIZE:-5000}
+      # Nur für den Verlauf (GET /messages), der chat-service liest dort bloss.
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Bewusst kein depends_on für postgres: Senden und Live-Zustellung laufen
+    # auch ohne Datenbank. Fehlt sie, antwortet nur der Verlauf mit 503.
     depends_on:
       rabbitmq:
         condition: service_healthy
